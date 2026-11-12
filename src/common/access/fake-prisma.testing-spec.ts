@@ -3,11 +3,12 @@
  */
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
+import type { PrismaService } from '../../prisma/prisma.service';
 
 export type Mocks = Record<string, Record<string, jest.Mock>>;
 
 /** Every model method is a jest.fn that resolves to null unless a test says otherwise. */
-export function fakePrisma(): { prisma: any; mocks: Mocks } {
+export function fakePrisma(): { prisma: PrismaService; mocks: Mocks } {
   const models: Mocks = {};
   const mocks = new Proxy<Mocks>(
     {},
@@ -19,7 +20,7 @@ export function fakePrisma(): { prisma: any; mocks: Mocks } {
         })),
     },
   );
-  return { prisma: mocks as unknown as any, mocks };
+  return { prisma: mocks as unknown as PrismaService, mocks };
 }
 
 export const ids = {

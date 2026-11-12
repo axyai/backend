@@ -2,6 +2,7 @@
  * Keeps the plan limits on the server: reads what a person's plan allows (plan-limits.ts, plus their override), counts this month's use in `plan_usage`, and refuses with 402 `code: "plan_limit"` and a sentence the page can show. Counting is one conditional UPDATE (`used <= limit - amount`), so two requests at once cannot both take the last message, on one server or several. It needs only Prisma, so a service that has none injected makes its own (`new PlanLimitsService(prisma)`).
  */
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
 import {
   ENTITLEMENTS,
   HARD_LIMITS,
@@ -117,7 +118,7 @@ export class PlanLimitsService {
   /** The clock, replaced in tests to cross a month. */
   now: () => Date = () => new Date();
 
-  constructor(private readonly prisma: any) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   /** What this person may do now. A missing account gets Free's allowance. */
   async allowance(userId: string) {

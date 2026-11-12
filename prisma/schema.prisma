@@ -1,0 +1,1630 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                        String                @id @default(uuid())
+  email                     String                @unique
+  username                  String                @unique
+  full_name                 String
+  avatar_url                String?
+  created_at                DateTime              @default(now())
+  updated_at                DateTime              @updatedAt
+  last_login_at             DateTime              @default(now())
+  subscription_tier         String                @default("free")
+  subscription_status       String                @default("active")
+  bio                       String?
+  chat_participations       ChatParticipant[]
+  created_chats             Chat[]                @relation("ChatCreator")
+  uploaded_files            File[]
+  messages                  Message[]
+  created_panel_versions    PanelVersion[]
+  created_panels            Panel[]               @relation("PanelCreator")
+  modified_panels           Panel[]               @relation("PanelModifier")
+  pdf_highlights            PDFHighlight[]
+  uploaded_pdfs             PDF[]                 @relation("PDFUploader")
+  added_project_files       ProjectFile[]
+  invited_memberships       ProjectMember[]       @relation("ProjectInviter")
+  project_memberships       ProjectMember[]       @relation("ProjectMemberUser")
+  created_projects          Project[]             @relation("ProjectCreator")
+  refresh_tokens            RefreshToken[]
+  billing                   UserBilling?
+  model_preferences         UserModelPreference[]
+  preferences               UserPreference?
+  security                  UserSecurity?
+  sessions                  UserSession[]
+  trashed_projects          Project[]             @relation("ProjectDeleter")
+  trashed_chats             Chat[]                @relation("ChatDeleter")
+  trashed_panels            Panel[]               @relation("PanelDeleter")
+  trashed_pdfs              PDF[]                 @relation("PDFDeleter")
+  recordings                Recording[]           @relation("RecordingCreator")
+  trashed_recordings        Recording[]           @relation("RecordingDeleter")
+  stars                     Star[]
+  /// Their flashcards and every review of them (cards/).
+  flashcards                Flashcard[]
+  flashcard_reviews         FlashcardReview[]
+  created_workspace_invites WorkspaceInvite[]     @relation("WorkspaceInviter")
+  ai_provider_keys          AiProviderKey[]
+  ai_preference             AiPreference?
+  ai_usage                  AiUsage[]
+  plan_usage                PlanUsage[]
+  plan_override             PlanOverride?
+  library                   Library?
+  library_items_added       LibraryItem[]
+  /// When an administrator suspended the account, why (shown to the person at sign-in), and who did it; null while it is in good standing. A suspended person cannot sign in and has no sessions; what they shared stays available to others.
+  suspended_at              DateTime?
+  suspended_reason          String?
+  suspended_by              String?
+  /// When the root administrator made this person an administrator of the operators' panel, and who did; null for everyone else. The root administrator (ADMIN_EMAIL) is one without a grant and cannot be removed.
+  admin_granted_at          DateTime?
+  admin_granted_by          String?
+  notifications             Notification[]        @relation("NotificationRecipient")
+  acted_notifications       Notification[]        @relation("NotificationActor")
+  notification_setting      NotificationSetting?
+  notification_mutes        NotificationMute[]
+  push_subscriptions        PushSubscription[]
+  connections               Connection[]
+  connection_states         ConnectionState[]
+  linked_sources            LinkedSource[]
+  deleted_messages          Message[]             @relation("MessageDeleter")
+  student_verification      StudentVerification?
+  /// The learner's model: their propositions and reasoning steps from learning mode.
+  propositions              Proposition[]
+  proposition_chains        PropositionChain[]
+
+  @@map("users")
+}
+
+model UserModelPreference {
+  id            String   @id @default(uuid())
+  user_id       String
+  model_id      String
+  model_name    String
+  provider      String
+  is_enabled    Boolean  @default(true)
+  display_order Int      @default(0)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+  user          User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, model_id])
+  @@index([user_id])
+  @@map("user_model_preferences")
+}
+
+model RefreshToken {
+  id         String       @id @default(uuid())
+  token      String       @unique
+  user_id    String
+  is_revoked Boolean      @default(false)
+  created_at DateTime     @default(now())
+  expires_at DateTime
+  user_agent String?
+  ip_address String?
+  session_id String?
+  session    UserSession? @relation(fields: [session_id], references: [id], onDelete: SetNull)
+  user       User         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@map("refresh_tokens")
+}
+
+model Otp {
+  id         String   @id @default(uuid())
+  email      String
+  otp        String
+  purpose    String
+  created_at DateTime @default(now())
+  data       String?
+
+  @@index([email, purpose])
+  @@map("otps")
+}
+
+model Project {
+  id                             String             @id @default(uuid())
+  title                          String
+  description                    String
+  instructions                   String?
+  created_at                     DateTime           @default(now())
+  updated_at                     DateTime           @updatedAt
+  created_by                     String
+  is_archived                    Boolean            @default(false)
+  github_repo_url                String?
+  gdrive_folder_id               String?
+  total_tokens_used              Int                @default(0)
+  prompt_tokens_used             Int                @default(0)
+  completion_tokens_used         Int                @default(0)
+  total_messages_count           Int                @default(0)
+  user_messages_count            Int                @default(0)
+  assistant_messages_count       Int                @default(0)
+  file_messages_count            Int                @default(0)
+  panel_reference_messages_count Int                @default(0)
+  last_activity_at               DateTime           @default(now())
+  chats                          Chat[]
+  project_files                  ProjectFile[]
+  members                        ProjectMember[]
+  creator                        User               @relation("ProjectCreator", fields: [created_by], references: [id], onDelete: Restrict)
+  library                        Library?
+  /// When the project was moved to the trash, and by whom; null while it is in use. Its chats, members, and library stay with it, hidden, and come back with it; after 30 days it is deleted for good with them.
+  deleted_at                     DateTime?
+  deleted_by                     String?
+  deleter                        User?              @relation("ProjectDeleter", fields: [deleted_by], references: [id], onDelete: SetNull)
+  stars                          Star[]
+  notifications                  Notification[]
+  notification_mutes             NotificationMute[]
+  /// What the project or the chat is linked to at GitHub, Google Drive, or Dropbox (connections/).
+  linked_sources                 LinkedSource[]
+  /// A learning path (harness/PLAN.md, step 5): the goal and its steps, each a chat of this project, with what each rests on. Null for an ordinary project.
+  path                           Json?
+
+  @@index([deleted_at])
+  @@map("projects")
+}
+
+model ProjectMember {
+  id         String   @id @default(uuid())
+  project_id String
+  user_id    String
+  role       String
+  joined_at  DateTime @default(now())
+  invited_by String
+  status     String
+  inviter    User     @relation("ProjectInviter", fields: [invited_by], references: [id], onDelete: Cascade)
+  project    Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  user       User     @relation("ProjectMemberUser", fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([project_id, user_id])
+  @@map("project_members")
+}
+
+model Chat {
+  id                             String             @id @default(uuid())
+  title                          String
+  project_id                     String?
+  created_at                     DateTime           @default(now())
+  updated_at                     DateTime           @updatedAt
+  created_by                     String?
+  is_archived                    Boolean            @default(false)
+  last_active_at                 DateTime           @default(now())
+  model_id                       String
+  model_version                  String
+  /// Learning mode: the composer's Learn control, kept for the chat so it holds on every device and for everyone in a shared chat; each message sent says which it is (ai/learning-instructions.ts).
+  learn                          Boolean            @default(false)
+  /// Where a learning chat's method stands (the harness's phases): probe while the prober measures, teach once its assessment is recorded, practice while problems are posed. Null until the chat first answers in learning mode.
+  learn_phase                    String?
+  /// The method's tool calls in a learning chat, with their full inputs (answer keys and committed solutions stay here, never in a message).
+  learn_calls                    LearnCall[]
+  total_tokens_used              Int                @default(0)
+  prompt_tokens_used             Int                @default(0)
+  completion_tokens_used         Int                @default(0)
+  total_messages_count           Int                @default(0)
+  user_messages_count            Int                @default(0)
+  assistant_messages_count       Int                @default(0)
+  file_messages_count            Int                @default(0)
+  panel_reference_messages_count Int                @default(0)
+  system_messages_count          Int                @default(0)
+  participants                   ChatParticipant[]
+  creator                        User?              @relation("ChatCreator", fields: [created_by], references: [id], onDelete: SetNull)
+  project                        Project?           @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  messages                       Message[]
+  panels                         Panel[]
+  pdfs                           PDF[]
+  recordings                     Recording[]
+  /// When the chat was moved to the trash on its own, and by whom; null while it is in use. A chat in a trashed project is hidden through its project and keeps these null.
+  deleted_at                     DateTime?
+  deleted_by                     String?
+  deleter                        User?              @relation("ChatDeleter", fields: [deleted_by], references: [id], onDelete: SetNull)
+  /// The project a chat trashed on its own was in. It leaves the project while in the trash (project_id is null), so deleting the project for good never takes it; restoring puts it back when the project is still there and the person may still add to it. Not a relation, so it outlives the project.
+  trashed_project_id             String?
+  stars                          Star[]
+  notifications                  Notification[]
+  notification_mutes             NotificationMute[]
+  /// What the project or the chat is linked to at GitHub, Google Drive, or Dropbox (connections/).
+  linked_sources                 LinkedSource[]
+
+  @@index([deleted_at])
+  @@map("chats")
+}
+
+/// The learner's model (@axya/harness, step 4 of harness/PLAN.md): one claim a person has met in learning mode, in their own knowledge graph. Every row belongs to one person and is never shown to a chat's other members.
+model Proposition {
+  id         String                @id @default(uuid())
+  user_id    String
+  text       String
+  created_at DateTime              @default(now())
+  updated_at DateTime              @updatedAt
+  user       User                  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  evidence   PropositionEvidence[]
+
+  @@index([user_id, updated_at])
+  @@map("propositions")
+}
+
+/// That some of a person's propositions together entail another: a reasoning step their lessons made.
+model PropositionChain {
+  id            String   @id @default(uuid())
+  user_id       String
+  premise_ids   String[]
+  conclusion_id String
+  created_at    DateTime @default(now())
+  user          User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@map("proposition_chains")
+}
+
+/// What one of a person's answers showed about a proposition: held, shaky, or missing, from a learning chat's turn. A proposition's state follows from its evidence, newest weighing most (the harness's stateOf).
+model PropositionEvidence {
+  id             String      @id @default(uuid())
+  proposition_id String
+  user_id        String
+  /// held, shaky, or missing.
+  signal         String
+  /// answer, probe, practice, or side.
+  kind           String
+  note           String
+  chat_id        String?
+  message_id     String?
+  created_at     DateTime    @default(now())
+  proposition    Proposition @relation(fields: [proposition_id], references: [id], onDelete: Cascade)
+
+  @@index([proposition_id, created_at])
+  @@index([user_id, created_at])
+  @@map("proposition_evidence")
+}
+
+/// One call of a learning chat's method tools (@axya/harness: ask, assessment, plan, problem, conclude, graph_search), kept with its full input so the key of a question and the solution of a problem never leave the server; the reply that made it stores only what the learner may see. A pausing call (ask, problem) waits for the learner's answer, which is graded and kept here.
+model LearnCall {
+  id           String    @id @default(uuid())
+  chat_id      String
+  /// The reply that made the call, once it is stored.
+  message_id   String?
+  /// The id the model gave the call.
+  call_id      String
+  name         String
+  input        Json
+  /// Whether the tool accepted the call; a refused call tells the model why and changes nothing.
+  ok           Boolean
+  pauses       Boolean   @default(false)
+  answer       Json?
+  /// correct, incorrect, unsure, or ungraded (the model judges it).
+  grade        String?
+  /// For a problem: how many of its committed hints the learner has opened, one at a time.
+  hints_opened Int       @default(0)
+  answered_at  DateTime?
+  answered_by  String?
+  created_at   DateTime  @default(now())
+  chat         Chat      @relation(fields: [chat_id], references: [id], onDelete: Cascade)
+
+  @@unique([chat_id, call_id])
+  @@index([chat_id, created_at])
+  @@map("learn_calls")
+}
+
+model ChatParticipant {
+  id                   String   @id @default(uuid())
+  chat_id              String
+  user_id              String
+  joined_at            DateTime @default(now())
+  last_read_message_id String?
+  is_archived          Boolean  @default(false)
+  chat                 Chat     @relation(fields: [chat_id], references: [id], onDelete: Cascade)
+  user                 User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([chat_id, user_id])
+  @@map("chat_participants")
+}
+
+model Message {
+  id                   String           @id @default(uuid())
+  chat_id              String
+  user_id              String?
+  content              String
+  role                 String
+  created_at           DateTime         @default(now())
+  updated_at           DateTime         @updatedAt
+  is_edited            Boolean          @default(false)
+  parent_message_id    String?
+  has_files            Boolean          @default(false)
+  has_panel_references Boolean          @default(false)
+  message_files        MessageFile[]
+  chat                 Chat             @relation(fields: [chat_id], references: [id], onDelete: Cascade)
+  parent_message       Message?         @relation("MessageReplies", fields: [parent_message_id], references: [id])
+  replies              Message[]        @relation("MessageReplies")
+  user                 User?            @relation(fields: [user_id], references: [id], onDelete: SetNull)
+  panel_references     PanelReference[]
+  pdf_references       PDFReference[]
+  /// The papers a reply cited, and the passages a person quoted from the reader with their question.
+  sources              MessageSource[]
+  /// The model that wrote an assistant message on the streamed chat route; null for people's messages and older rows.
+  model                String?
+  /// The provider that answered: anthropic, openai, and the rest, or local for the development test model.
+  provider             String?
+  /// complete, or for an assistant reply that did not finish: stopped (the person stopped it) or failed (the provider failed part way).
+  status               String           @default("complete")
+  prompt_tokens        Int?
+  completion_tokens    Int?
+  /// Whose key paid for an assistant message: own, platform, or local.
+  key_source           String?
+  /// The id the browser gave a message it sent, so a retried request does not store it twice.
+  client_message_id    String?
+  /// For a research run whose monthly messages are still held: what was counted for it, as JSON text (`{ measure, period, amount }`). Written when a run is approved and cleared, in the same statement that decides who gives the unused count back, when it ends or is found interrupted (ai/research/research.service.ts). Never set from a request: the run's own record lives in the message's content, which its author can edit, so nothing there is trusted for the count.
+  research_counted     String?
+  /// When the message was deleted, and by whom; null while it is in the thread. A deleted message is gone from every read (common/access/trash.ts, LIVE_MESSAGE) and can be put back until it is deleted for good with the trash, 30 days later. A question's replies are deleted with it and carry the same moment, so putting the question back brings them back and nothing else.
+  deleted_at           DateTime?
+  deleted_by           String?
+  deleter              User?            @relation("MessageDeleter", fields: [deleted_by], references: [id], onDelete: SetNull)
+
+  @@unique([chat_id, client_message_id])
+  @@index([chat_id, deleted_at])
+  @@index([deleted_at])
+  @@map("messages")
+}
+
+model File {
+  id            String        @id @default(uuid())
+  name          String
+  type          String
+  size          Int
+  url           String
+  uploaded_by   String
+  uploaded_at   DateTime      @default(now())
+  is_archived   Boolean       @default(false)
+  uploader      User          @relation(fields: [uploaded_by], references: [id], onDelete: Cascade)
+  message_files MessageFile[]
+  project_files ProjectFile[]
+
+  @@map("files")
+}
+
+model ProjectFile {
+  id         String   @id @default(uuid())
+  project_id String
+  file_id    String
+  added_at   DateTime @default(now())
+  added_by   String
+  user       User     @relation(fields: [added_by], references: [id], onDelete: Cascade)
+  file       File     @relation(fields: [file_id], references: [id], onDelete: Cascade)
+  project    Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+
+  @@unique([project_id, file_id])
+  @@map("project_files")
+}
+
+model MessageFile {
+  id            String  @id @default(uuid())
+  message_id    String
+  file_id       String
+  display_order Int
+  file          File    @relation(fields: [file_id], references: [id], onDelete: Cascade)
+  message       Message @relation(fields: [message_id], references: [id], onDelete: Cascade)
+
+  @@map("message_files")
+}
+
+model Panel {
+  id               String           @id @default(uuid())
+  chat_id          String
+  type             String
+  title            String
+  created_at       DateTime         @default(now())
+  created_by       String?
+  last_modified_at DateTime         @default(now())
+  last_modified_by String
+  is_active        Boolean          @default(true)
+  references       PanelReference[]
+  versions         PanelVersion[]
+  chat             Chat             @relation(fields: [chat_id], references: [id], onDelete: Cascade)
+  creator          User?            @relation("PanelCreator", fields: [created_by], references: [id], onDelete: SetNull)
+  last_modifier    User             @relation("PanelModifier", fields: [last_modified_by], references: [id], onDelete: Cascade)
+  /// When the panel was moved to the trash, and by whom. `is_active` stays the flag every reader checks and is kept equal to `deleted_at IS NULL`.
+  deleted_at       DateTime?
+  deleted_by       String?
+  deleter          User?            @relation("PanelDeleter", fields: [deleted_by], references: [id], onDelete: SetNull)
+  notifications    Notification[]
+
+  @@index([chat_id, deleted_at])
+  @@map("panels")
+}
+
+model PanelVersion {
+  id                String           @id @default(uuid())
+  panel_id          String
+  content           String
+  version_number    Int
+  created_at        DateTime         @default(now())
+  created_by        String?
+  is_original       Boolean          @default(false)
+  is_current        Boolean          @default(true)
+  parent_version_id String?
+  is_diff           Boolean          @default(false)
+  /// Everyone whose change is in this version, as user ids, the person it is credited to first: one person for a version saved from one browser, several for a note edited together live (yjs/live-docs.service.ts).
+  contributors      String[]         @default([])
+  references        PanelReference[]
+  creator           User?            @relation(fields: [created_by], references: [id], onDelete: SetNull)
+  panel             Panel            @relation(fields: [panel_id], references: [id], onDelete: Cascade)
+  parent_version    PanelVersion?    @relation("PanelVersionHistory", fields: [parent_version_id], references: [id])
+  child_versions    PanelVersion[]   @relation("PanelVersionHistory")
+
+  @@map("panel_versions")
+}
+
+model PanelReference {
+  id                 String       @id @default(uuid())
+  message_id         String
+  panel_id           String
+  panel_version_id   String
+  reference_text     String
+  reference_position Int
+  message            Message      @relation(fields: [message_id], references: [id], onDelete: Cascade)
+  panel              Panel        @relation(fields: [panel_id], references: [id], onDelete: Cascade)
+  panel_version      PanelVersion @relation(fields: [panel_version_id], references: [id], onDelete: Cascade)
+
+  @@map("panel_references")
+}
+
+model UserPreference {
+  id                    String   @id @default(uuid())
+  user_id               String   @unique
+  theme                 String?  @default("system")
+  language              String?  @default("en")
+  timezone              String?  @default("UTC")
+  notifications_enabled Boolean? @default(true)
+  email_notifications   Boolean? @default(true)
+  created_at            DateTime @default(now())
+  updated_at            DateTime @updatedAt
+  font_size             Int?     @default(16)
+  compact_mode          Boolean? @default(false)
+  sidebar_position      String?  @default("left")
+  animations_enabled    Boolean? @default(true)
+  accent_color          String?  @default("blue")
+  user                  User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
+
+model UserSecurity {
+  id                      String    @id @default(uuid())
+  user_id                 String    @unique
+  two_factor_enabled      Boolean?  @default(false)
+  two_factor_secret       String?
+  backup_codes            String[]
+  last_password_change    DateTime?
+  password_reset_required Boolean?  @default(false)
+  /// Wrong codes given to the operators' panel's confirmation in the current window, and when the window ends.
+  step_up_wrong           Int       @default(0)
+  step_up_wrong_until     DateTime?
+  /// The last code that confirmed (a SHA-256 of it), refused again until the time after it, so one code confirms once.
+  step_up_used_code       String?
+  step_up_used_until      DateTime?
+  created_at              DateTime  @default(now())
+  updated_at              DateTime  @updatedAt
+  user                    User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("user_security")
+}
+
+model UserSession {
+  id             String         @id @default(uuid())
+  user_id        String
+  device_name    String?
+  browser        String?
+  os             String?
+  ip_address     String?
+  location       String?
+  last_active    DateTime       @default(now())
+  created_at     DateTime       @default(now())
+  is_current     Boolean?       @default(false)
+  /// Until when this session may make the operators' panel's sensitive changes, after a fresh authenticator code (admin/step-up.service.ts); null when it has not confirmed. On the row, so a restart or a second server copy keeps it, and ending the session ends it.
+  step_up_until  DateTime?
+  refresh_tokens RefreshToken[]
+  user           User           @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("user_sessions")
+}
+
+model UserBilling {
+  id                     String    @id @default(uuid())
+  user_id                String    @unique
+  stripe_customer_id     String?
+  stripe_subscription_id String?
+  plan_name              String?   @default("free")
+  billing_cycle          String?   @default("monthly")
+  amount                 Decimal?  @db.Decimal(10, 2)
+  currency               String?   @default("usd")
+  next_billing_date      DateTime?
+  payment_method_last4   String?
+  payment_method_brand   String?
+  /// When the subscription on record began (Stripe's start_date), and when the last one ended (cancelled for good, not cancelling); both set by Stripe's webhook, so the operators' Billing page can count new and cancelled subscriptions.
+  subscribed_at          DateTime?
+  cancelled_at           DateTime?
+  created_at             DateTime  @default(now())
+  updated_at             DateTime  @updatedAt
+  invoices               Invoice[]
+  user                   User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("user_billing")
+}
+
+model Invoice {
+  id             String      @id @default(uuid())
+  billing_id     String
+  invoice_number String      @unique
+  amount         Decimal     @db.Decimal(10, 2)
+  currency       String      @default("usd")
+  status         String
+  invoice_date   DateTime    @default(now())
+  due_date       DateTime?
+  paid_date      DateTime?
+  description    String?
+  invoice_url    String?
+  created_at     DateTime    @default(now())
+  updated_at     DateTime    @updatedAt
+  billing        UserBilling @relation(fields: [billing_id], references: [id], onDelete: Cascade)
+
+  @@index([billing_id])
+  @@index([status])
+  @@map("invoices")
+}
+
+/// Whether a person is a verified student, for half price on Pro, Max, and Ultra (billing/student/). One row a person: `status` is pending (sent to the verifier, no answer yet), verified, rejected, or expired; `provider` is the verifier (sheerid, or test outside production) and `provider_ref` its own id for the check. Only the outcome and its dates are kept: never a document, a school, or anything else the verifier saw. A verification lasts a year (`expires_at`); `notice_sent_at` is when the person was told it is about to end, `discount_applied_at` when the student coupon was put on their Stripe subscription, and `discount_ended_at` when it was taken off after expiry, so the next renewal is at the regular price.
+model StudentVerification {
+  id                  String    @id @default(uuid())
+  user_id             String    @unique
+  status              String    @default("pending")
+  provider            String
+  provider_ref        String?
+  started_at          DateTime  @default(now())
+  verified_at         DateTime?
+  expires_at          DateTime?
+  notice_sent_at      DateTime?
+  discount_applied_at DateTime?
+  discount_ended_at   DateTime?
+  created_at          DateTime  @default(now())
+  updated_at          DateTime  @updatedAt
+  user                User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([status, expires_at])
+  @@index([provider, provider_ref])
+  @@map("student_verifications")
+}
+
+model PDF {
+  id                 String          @id @default(uuid())
+  chat_id            String
+  file_name          String
+  file_size          Int
+  s3_url             String
+  s3_key             String
+  source_type        String
+  arxiv_id           String?
+  doi                String?
+  uploaded_by        String
+  uploaded_at        DateTime        @default(now())
+  is_active          Boolean         @default(true)
+  parsed_content     String?         @db.Text
+  sections           Json?
+  total_pages        Int?
+  parsed_at          DateTime?
+  /// Whether the server has read the PDF's text: pending (queued or reading), ready, or failed.
+  text_status        String          @default("pending")
+  /// Why reading failed, as a sentence for the person; null otherwise.
+  text_error         String?
+  /// How many times reading was started, so a retry can be told from a first try.
+  text_attempts      Int             @default(0)
+  /// When the current read started; a pending read older than a few minutes is taken as lost (a restart) and may be started again.
+  text_started_at    DateTime?
+  /// How many pages were read when the uploader's plan allows fewer than the PDF has; null when every page was read.
+  pages_read         Int?
+  /// A sentence for the person about a read that kept the file but read less than all of it (the plan's page or size limit); null otherwise.
+  text_notice        String?
+  /// How the text is read: layer (the file's own text layer) or optical (a scan with no text layer, read from its pictures a few pages at a time by modules/pdf/optical-reading.service.ts).
+  text_source        String          @default("layer")
+  /// For an optical read: how many pages are to be read (every page, or fewer under the plan's page limit) and how many are stored so far, which is what the reader shows as progress and where a read that stopped goes on from.
+  optical_total      Int             @default(0)
+  optical_done       Int             @default(0)
+  /// The lease of the backend copy reading the scan, renewed while it works; one not renewed for a few minutes is taken as lost and another copy goes on.
+  optical_claimed_at DateTime?
+  optical_claimed_by String?
+  /// Who read a scan: service for the extraction service, test for the scripted pages that exist only outside production.
+  text_reader        String?
+  highlights         PDFHighlight[]
+  pages              PdfPage[]
+  chunks             PdfChunk[]
+  message_sources    MessageSource[]
+  library_items      LibraryItem[]
+  chat               Chat            @relation(fields: [chat_id], references: [id], onDelete: Cascade)
+  uploader           User            @relation("PDFUploader", fields: [uploaded_by], references: [id], onDelete: Cascade)
+  /// When the paper was moved to the trash, and by whom. `is_active` stays the flag every reader checks and is kept equal to `deleted_at IS NULL`; its stored file stays until it is deleted for good.
+  deleted_at         DateTime?
+  deleted_by         String?
+  deleter            User?           @relation("PDFDeleter", fields: [deleted_by], references: [id], onDelete: SetNull)
+  notifications      Notification[]
+  /// Set for a paper a linked source brought in, on the file's row there.
+  source_files       SourceFile[]
+
+  @@index([chat_id, deleted_at])
+  @@index([text_source, text_status, optical_claimed_at])
+  @@map("pdfs")
+}
+
+/// One page of a PDF's text as the server read it. Offsets in pdf_chunks and message_sources count characters in this text.
+model PdfPage {
+  id          String @id @default(uuid())
+  pdf_id      String
+  page_number Int
+  text        String
+  pdf         PDF    @relation(fields: [pdf_id], references: [id], onDelete: Cascade)
+
+  @@unique([pdf_id, page_number])
+  @@map("pdf_pages")
+}
+
+/// A passage of about 150 to 250 words cut from one page, the unit retrieval searches. `tsv` is generated by Postgres from `text` (see the migration), and `embedding` holds its vector for retrieval by meaning once an embeddings provider is set.
+model PdfChunk {
+  id              String                   @id @default(uuid())
+  pdf_id          String
+  page_number     Int
+  /// The passage's place in the whole PDF, from 0, so neighbours can be found.
+  chunk_index     Int
+  /// Character offsets of the passage in its page's text (pdf_pages.text), end exclusive.
+  start           Int
+  end             Int
+  text            String
+  word_count      Int
+  /// Generated by Postgres (GENERATED ALWAYS AS ... STORED in the migration); Prisma reads a generated column's expression as its default, so it is written here the same way to keep the schema and the database in step.
+  tsv             Unsupported("tsvector")? @default(dbgenerated("to_tsvector('english'::regconfig, regexp_replace(text, '([a-z])-\\n([a-z])'::text, '\\1\\2'::text, 'g'::text))"))
+  pdf             PDF                      @relation(fields: [pdf_id], references: [id], onDelete: Cascade)
+  /// The passage's embedding for retrieval by meaning: unit-length float32 numbers, little-endian, as bytes (ai/embeddings/embedding-vectors.ts). Null until the embeddings worker reaches it, and always when no EMBEDDING_PROVIDER is set.
+  embedding       Bytes?
+  /// What `embedding` was made with ("openai:text-embedding-3-small:1024"); a passage whose label is not the current one is embedded again, never compared across models. Set with a null embedding for a passage the provider would not embed.
+  embedding_model String?
+
+  @@unique([pdf_id, chunk_index])
+  @@index([pdf_id, page_number])
+  @@index([tsv], type: Gin)
+  @@index([embedding_model])
+  @@map("pdf_chunks")
+}
+
+/// A passage tied to a message: on a reply, a source it cited (kind "cited"); on a question, a passage the person quoted from the reader or from a transcript (kind "quote"). It points at a page of a PDF, or at a stretch of a recording (`recording_id` with `start_ms` and `end_ms`, and no page). File name (a recording's title), page, and snippet are copied, so the message still shows them after the PDF or the recording is gone.
+model MessageSource {
+  id             String      @id @default(uuid())
+  message_id     String
+  position       Int
+  kind           String      @default("cited")
+  /// How the reply named it: "Source 1".
+  label          String
+  pdf_id         String?
+  /// The recording a transcript source is from, with where the passage starts and ends in it, in milliseconds.
+  recording_id   String?
+  start_ms       Int?
+  end_ms         Int?
+  file_name      String
+  /// The PDF's page, from 1; null for a recording.
+  page           Int?
+  snippet        String
+  /// Character offsets in the page's text (pdf_pages.text), when known.
+  start          Int?
+  end            Int?
+  score          Float?
+  /// For a quote: the highlight it came from, when it was one.
+  highlight_id   String?
+  /// The linked file a text or code source is from (one version of it), with the lines the passage covers, from 1; a page instead for a PDF kept with a project.
+  source_file_id String?
+  line_start     Int?
+  line_end       Int?
+  created_at     DateTime    @default(now())
+  message        Message     @relation(fields: [message_id], references: [id], onDelete: Cascade)
+  source_file    SourceFile? @relation(fields: [source_file_id], references: [id], onDelete: SetNull)
+  pdf            PDF?        @relation(fields: [pdf_id], references: [id], onDelete: SetNull)
+  recording      Recording?  @relation(fields: [recording_id], references: [id], onDelete: SetNull)
+
+  @@index([message_id, position])
+  @@index([pdf_id])
+  @@index([recording_id])
+  @@index([source_file_id])
+  @@map("message_sources")
+}
+
+/// A lecture, a seminar, or a talk in a chat: audio recorded in the browser, or an audio or video file uploaded. The file is in the bucket (`s3_key`); the server transcribes it in pieces in the background (modules/recordings/recording-worker.service.ts) and keeps the transcript as timed passages. `status` is uploading (the row exists, the file is on its way), queued, transcribing, ready, or failed with `error`, a sentence for the person. `claimed_at` and `claimed_by` are the lease of the backend copy working on it, renewed after every piece; a lease older than a few minutes is taken as lost and another copy resumes at the first piece not done. `usage_*` is the plan count taken when the work started (one audio recording, or the video's seconds), given back when nothing was transcribed (`usage_amount` is then 0).
+model Recording {
+  id              String             @id @default(uuid())
+  chat_id         String
+  created_by      String
+  title           String
+  /// audio or video.
+  kind            String
+  /// recorded (in the browser) or upload.
+  source          String
+  s3_key          String
+  mime_type       String
+  file_size       Int
+  /// As the browser said it, then as the file itself says once it is probed.
+  duration_ms     Int
+  width           Int?
+  height          Int?
+  status          String             @default("uploading")
+  error           String?
+  pieces_total    Int                @default(0)
+  pieces_done     Int                @default(0)
+  attempts        Int                @default(0)
+  claimed_at      DateTime?
+  claimed_by      String?
+  /// speech for the real service, test for the scripted transcript that exists only outside production.
+  transcriber     String?
+  language        String?
+  /// For a video: none (not a video), pending, ready, or unavailable (frames could not be taken on this server).
+  stills_status   String             @default("none")
+  /// Loudness over time, 0 to 1, for the player's waveform, when the recorder measured it.
+  peaks           Json?
+  /// Whether the file can be jumped into without downloading up to that point. A browser recording is WebM with no seek index, so it starts pending and the worker has the AI service write the file again with one: ready when done, unavailable when that server has no tools for it or cannot read the file. none for an uploaded file, which is kept as it came.
+  seek_status     String             @default("none")
+  usage_measure   String?
+  usage_period    DateTime?          @db.Date
+  usage_amount    Int                @default(0)
+  created_at      DateTime           @default(now())
+  updated_at      DateTime           @updatedAt
+  ready_at        DateTime?
+  /// When the recording was moved to the trash, and by whom; null while it is in use. Its file and stills stay in the bucket until it is deleted for good.
+  deleted_at      DateTime?
+  deleted_by      String?
+  chat            Chat               @relation(fields: [chat_id], references: [id], onDelete: Cascade)
+  creator         User               @relation("RecordingCreator", fields: [created_by], references: [id], onDelete: Cascade)
+  deleter         User?              @relation("RecordingDeleter", fields: [deleted_by], references: [id], onDelete: SetNull)
+  pieces          RecordingPiece[]
+  passages        RecordingPassage[]
+  stills          RecordingStill[]
+  message_sources MessageSource[]
+  notifications   Notification[]
+
+  @@index([chat_id, deleted_at])
+  @@index([status, claimed_at])
+  @@index([s3_key])
+  @@map("recordings")
+}
+
+/// One stretch of a recording that is transcribed in one request, in order: pending, done, or failed with why (a code, never words that were said). `stills_done` says the stills of a video's stretch were taken.
+model RecordingPiece {
+  recording_id String
+  piece_index  Int
+  start_ms     Int
+  end_ms       Int
+  status       String    @default("pending")
+  attempts     Int       @default(0)
+  error        String?
+  stills_done  Boolean   @default(false)
+  recording    Recording @relation(fields: [recording_id], references: [id], onDelete: Cascade)
+
+  @@id([recording_id, piece_index])
+  @@map("recording_pieces")
+}
+
+/// A paragraph of a recording's transcript, with when it starts and ends: what the player shows and what retrieval searches. `sentences` holds its sentences with their own times (`[{ s, e, t }]`, milliseconds), so the player follows playback sentence by sentence. `speaker` is set only when the transcriber told speakers apart. `tsv` is generated by Postgres from `text`, as pdf_chunks.tsv is.
+model RecordingPassage {
+  id              String                   @id @default(uuid())
+  recording_id    String
+  passage_index   Int
+  start_ms        Int
+  end_ms          Int
+  text            String
+  speaker         String?
+  sentences       Json
+  word_count      Int
+  tsv             Unsupported("tsvector")? @default(dbgenerated("to_tsvector('english'::regconfig, text)"))
+  recording       Recording                @relation(fields: [recording_id], references: [id], onDelete: Cascade)
+  /// The passage's embedding for retrieval by meaning: unit-length float32 numbers, little-endian, as bytes (ai/embeddings/embedding-vectors.ts). Null until the embeddings worker reaches it, and always when no EMBEDDING_PROVIDER is set.
+  embedding       Bytes?
+  /// What `embedding` was made with ("openai:text-embedding-3-small:1024"); a passage whose label is not the current one is embedded again, never compared across models. Set with a null embedding for a passage the provider would not embed.
+  embedding_model String?
+
+  @@unique([recording_id, passage_index])
+  @@index([tsv], type: Gin)
+  @@index([embedding_model])
+  @@map("recording_passages")
+}
+
+/// A still taken from a video where the picture changed (a new slide, a fuller board), kept in the bucket with its time.
+model RecordingStill {
+  id           String    @id @default(uuid())
+  recording_id String
+  at_ms        Int
+  s3_key       String
+  width        Int
+  height       Int
+  recording    Recording @relation(fields: [recording_id], references: [id], onDelete: Cascade)
+
+  @@unique([recording_id, at_ms])
+  @@index([s3_key])
+  @@map("recording_stills")
+}
+
+model PDFHighlight {
+  id           String         @id @default(uuid())
+  pdf_id       String
+  page_number  Int
+  text_content String
+  bounding_box Json
+  color        String         @default("#fbbf24")
+  note         String?
+  created_by   String
+  created_at   DateTime       @default(now())
+  updated_at   DateTime       @updatedAt
+  is_comment   Boolean        @default(false)
+  /// The highlight's rectangles as percentages of its page ({ x, y, width, height } each 0 to 100), so it survives zoom; null for older rows, which have only bounding_box.
+  rects        Json?
+  /// When its comment was last changed, for the comment card's edited stamp.
+  edited_at    DateTime?
+  creator      User           @relation(fields: [created_by], references: [id], onDelete: Cascade)
+  pdf          PDF            @relation(fields: [pdf_id], references: [id], onDelete: Cascade)
+  references   PDFReference[]
+
+  @@index([pdf_id, color])
+  @@map("pdf_highlights")
+}
+
+model PDFReference {
+  id             String       @id @default(uuid())
+  message_id     String
+  highlight_id   String
+  reference_text String
+  position       Int
+  highlight      PDFHighlight @relation(fields: [highlight_id], references: [id], onDelete: Cascade)
+  message        Message      @relation(fields: [message_id], references: [id], onDelete: Cascade)
+
+  @@map("pdf_references")
+}
+
+model YjsDocument {
+  id           String   @id @default(uuid())
+  room_name    String   @unique
+  state_vector Bytes
+  doc_data     Bytes
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  @@map("yjs_documents")
+}
+
+model YjsUpdate {
+  id          String   @id @default(uuid())
+  room_name   String
+  update_data Bytes
+  created_at  DateTime @default(now())
+  created_by  String?
+
+  @@index([room_name, created_at])
+  @@map("yjs_updates")
+}
+
+model WorkspaceInvite {
+  id            String    @id @default(uuid())
+  resource_type String
+  resource_id   String
+  email         String
+  invited_by    String
+  token_hash    String    @unique
+  status        String    @default("pending")
+  expires_at    DateTime?
+  accepted_at   DateTime?
+  accepted_by   String?
+  metadata      Json?
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+  inviter       User      @relation("WorkspaceInviter", fields: [invited_by], references: [id], onDelete: Cascade)
+
+  @@index([resource_type, resource_id])
+  @@index([email])
+  @@index([status])
+  @@map("workspace_invites")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  timestamp   DateTime @default(now())
+  user_id     String?
+  action      String
+  resource    String
+  resource_id String?
+  ip_address  String?
+  user_agent  String?
+  metadata    Json?
+  status      String   @default("success")
+  risk_level  String   @default("low")
+
+  @@index([user_id, timestamp])
+  @@index([action, timestamp])
+  @@index([resource, resource_id])
+  @@index([risk_level, timestamp])
+  @@map("audit_logs")
+}
+
+/// A person's own model key, sealed with AES-256-GCM under AI_KEY_SECRET. The key itself is never sent back; only the provider, its last four characters, and dates.
+model AiProviderKey {
+  id           String    @id @default(uuid())
+  user_id      String
+  /// anthropic, openai, gemini, openrouter, mistral, groq, xai, deepseek, or compatible.
+  provider     String
+  /// v1.nonce.tag.ciphertext, each part base64.
+  sealed_key   String
+  last4        String
+  /// Only for the OpenAI-compatible provider: where its API lives.
+  base_url     String?
+  created_at   DateTime  @default(now())
+  last_used_at DateTime?
+  user         User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, provider])
+  @@map("ai_provider_keys")
+}
+
+/// How a person likes the assistant set up: the model it uses by default, and optional settings sent with every request.
+model AiPreference {
+  id                String   @id @default(uuid())
+  user_id           String   @unique
+  provider          String?
+  model             String?
+  temperature       Float?
+  max_output_tokens Int?
+  /// Added to the assistant's instructions, at most 2,000 characters.
+  system_note       String?
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+  user              User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("ai_preferences")
+}
+
+/// One row per call to a model: counts and sizes only, never a message or a file.
+model AiUsage {
+  id                String   @id @default(uuid())
+  user_id           String
+  provider          String?
+  model             String?
+  /// Round trips to the model for one answer.
+  requests          Int      @default(1)
+  input_tokens      Int      @default(0)
+  output_tokens     Int      @default(0)
+  duration_ms       Int      @default(0)
+  ok                Boolean  @default(true)
+  /// Whose key paid for it: own (the person's key), platform (the company's), or local (the development test model, no call).
+  key_source        String?
+  /// For a call made for a fusion: the fused answer (the stored assistant message) it was part of, so "calls per fused answer" can be counted; null for every other call. Not a relation, so the count outlives the message.
+  fusion_message_id String?
+  created_at        DateTime @default(now())
+  user              User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, created_at])
+  @@index([created_at])
+  @@index([fusion_message_id])
+  @@map("ai_usage")
+}
+
+/// Settings for the whole platform, changed by the root administrator. One row per setting; `platform_ai` holds { enabled }, whether people whose plan includes the assistant may use the company's model keys. Two rows are written by the server itself, for the operators' panel: `stripe_last_event` (the type, time, and outcome of the last Stripe webhook event, never its payload) and `trash_last_purge` (when the trash purge last ran and what it removed).
+model PlatformSetting {
+  key        String   @id
+  value      Json
+  updated_at DateTime @updatedAt
+  /// The administrator who last changed it. Not a relation, so the setting outlives the account.
+  updated_by String?
+
+  @@map("platform_settings")
+}
+
+/// One kind of operator alert (alerts/alert-kinds.ts) and whether it is happening, so every copy of the server sends each alert once: a copy claims the right to send with a conditional UPDATE (open = false, or last_sent_at older than the kind's repeat period), and only the copy whose UPDATE changed the row posts to ALERT_WEBHOOK_URL. The row `sweep` is the checks' own lease: `last_sent_at` is when a copy last ran them. Holds what was said (`summary`, counts and service names, never personal data or a secret).
+model AlertState {
+  kind         String    @id @db.VarChar(80)
+  open         Boolean   @default(false)
+  /// When the condition began, as first seen.
+  opened_at    DateTime?
+  /// When an alert about it was last posted (or, for `sweep`, when the checks last ran).
+  last_sent_at DateTime?
+  /// When it cleared and the recovery was posted.
+  cleared_at   DateTime?
+  summary      String?   @db.VarChar(500)
+  updated_at   DateTime  @updatedAt
+
+  @@map("alert_states")
+}
+
+/// One person's count of one measure in one calendar month (UTC): `messages` (questions answered on Axya's keys or the local test model, which the plan limits), `messages_own_key` (answered with the person's own provider key: recorded, never limited), `files_uploaded`, and `audio_recordings` and `video_seconds` for the audio and video features. `period` is the first day of the month. Counted with a conditional UPDATE (used <= limit - amount), so two requests cannot both take the last one.
+model PlanUsage {
+  user_id    String
+  measure    String
+  period     DateTime @db.Date
+  used       Int      @default(0)
+  updated_at DateTime @updatedAt
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@id([user_id, measure, period])
+  @@index([period])
+  @@map("plan_usage")
+}
+
+/// What one account may do beyond (or below) its plan, set by hand for Enterprise or by support: `limits` and `entitlements` hold only the keys that differ (a limit of null is unlimited), with who set it, why, and until when. A table rather than a column on users, so the rare override carries its own audit fields and the users row read on every request stays narrow.
+model PlanOverride {
+  user_id      String    @id
+  limits       Json      @default("{}")
+  entitlements Json      @default("{}")
+  note         String?
+  set_by       String?
+  expires_at   DateTime?
+  created_at   DateTime  @default(now())
+  updated_at   DateTime  @updatedAt
+  user         User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("plan_overrides")
+}
+
+/// One paper in the shared catalogue that libraries point at, keyed by the id paper search gives it (`paper_key`: doi:<lowercased DOI>, arxiv:<id>, pmid:<n>, or an index's own id). A row keyed by such an id is written only from what the server itself fetched from the indexes, never from fields a browser sent, so nobody can put words in a real DOI's mouth. A paper a person described (an upload, an imported entry the indexes do not know, one typed in) is a private row keyed own:<uuid> that belongs to one library (`library_id`) and is deleted with its last item.
+model CatalogPaper {
+  id             String        @id @default(uuid())
+  paper_key      String        @unique
+  doi            String?
+  arxiv_id       String?
+  pmid           String?
+  title          String
+  /// Display names in byline order, as a JSON list of strings.
+  authors        Json          @default("[]")
+  /// The names in one line, for search.
+  authors_text   String        @default("")
+  /// The first author's family name reduced for sorting (accents and case dropped); null when there is none.
+  first_author   String?
+  /// The title reduced for sorting (TeX, accents, case, and punctuation dropped).
+  sort_title     String        @default("")
+  year           Int?
+  venue          String?
+  abstract       String?
+  url            String?
+  pdf_url        String?
+  is_open        Boolean       @default(false)
+  /// The arXiv primary category (math.AG, hep-th), when arXiv said or an import named it.
+  arxiv_category String?
+  /// Citation details search does not carry: { type, volume, issue, pages, publisher, edition, isbn, issn, month }, from an import or typed.
+  details        Json?
+  /// The search result as the server merged it, for fields not copied into columns.
+  snapshot       Json?
+  /// index: fetched by the server; person: typed, imported, or read from an upload.
+  origin         String        @default("index")
+  /// For a private row, the library it belongs to; null for the shared catalogue.
+  library_id     String?
+  /// For a private row from an import: the identifier the entry named (doi:… or arxiv:…), still to be matched with the indexes in the background; null once matched or given up.
+  pending_key    String?
+  /// How many times matching was tried, when last, and why it stopped (a sentence), for the page.
+  match_attempts Int           @default(0)
+  checked_at     DateTime?
+  match_error    String?
+  created_at     DateTime      @default(now())
+  updated_at     DateTime      @updatedAt
+  library        Library?      @relation(fields: [library_id], references: [id], onDelete: Cascade)
+  items          LibraryItem[]
+
+  @@index([doi])
+  @@index([arxiv_id])
+  @@index([pmid])
+  @@index([library_id])
+  @@index([pending_key, checked_at])
+  @@map("papers")
+}
+
+/// A collection of saved papers: one person's own (`user_id`) or one project's (`project_id`), exactly one of the two. Made the first time it is used.
+model Library {
+  id            String          @id @default(uuid())
+  user_id       String?         @unique
+  project_id    String?         @unique
+  created_at    DateTime        @default(now())
+  user          User?           @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  project       Project?        @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  items         LibraryItem[]
+  folders       LibraryFolder[]
+  tags          LibraryTag[]
+  own_papers    CatalogPaper[]
+  notifications Notification[]
+
+  @@map("libraries")
+}
+
+/// A paper saved in a library, with what its readers keep about it. In a project's library the note, the reading state, and the star are the project's, shared by its members.
+model LibraryItem {
+  id          String              @id @default(uuid())
+  library_id  String
+  paper_id    String
+  added_by    String?
+  added_at    DateTime            @default(now())
+  updated_at  DateTime            @updatedAt
+  /// Markdown with TeX, at most 20,000 characters.
+  note        String?
+  /// unread, reading, or read.
+  read_status String              @default("unread")
+  starred     Boolean             @default(false)
+  /// The key LaTeX cites it by, unique in the library and kept when the paper's details change, so a document's \cite keeps working: an import keeps the file's own key; otherwise family name, year, and the first word of the title that is not a little word.
+  cite_key    String
+  /// A PDF of this paper brought into a chat the library's readers can open, so the item opens the reader; cleared when the PDF goes.
+  pdf_id      String?
+  library     Library             @relation(fields: [library_id], references: [id], onDelete: Cascade)
+  paper       CatalogPaper        @relation(fields: [paper_id], references: [id], onDelete: Cascade)
+  adder       User?               @relation(fields: [added_by], references: [id], onDelete: SetNull)
+  pdf         PDF?                @relation(fields: [pdf_id], references: [id], onDelete: SetNull)
+  folders     LibraryFolderItem[]
+  tags        LibraryItemTag[]
+  /// Set for a paper a Zotero sync brought in.
+  zotero      ZoteroRecord[]
+
+  @@unique([library_id, paper_id])
+  @@unique([library_id, cite_key])
+  @@index([library_id, added_at])
+  @@index([paper_id])
+  @@index([pdf_id])
+  @@map("library_items")
+}
+
+/// A folder in a library; folders nest (`parent_id`). Deleting one deletes the folders inside it, never the papers: they stay in the library and in their other folders.
+model LibraryFolder {
+  id         String              @id @default(uuid())
+  library_id String
+  parent_id  String?
+  name       String
+  /// Order among its siblings, from 0.
+  position   Int                 @default(0)
+  created_at DateTime            @default(now())
+  updated_at DateTime            @updatedAt
+  library    Library             @relation(fields: [library_id], references: [id], onDelete: Cascade)
+  parent     LibraryFolder?      @relation("LibraryFolderTree", fields: [parent_id], references: [id], onDelete: Cascade)
+  children   LibraryFolder[]     @relation("LibraryFolderTree")
+  items      LibraryFolderItem[]
+  /// Set for a folder that is a Zotero collection.
+  zotero     ZoteroRecord[]
+
+  @@index([library_id, parent_id])
+  @@map("library_folders")
+}
+
+/// A saved paper in a folder; a paper can sit in several folders.
+model LibraryFolderItem {
+  folder_id String
+  item_id   String
+  added_at  DateTime      @default(now())
+  folder    LibraryFolder @relation(fields: [folder_id], references: [id], onDelete: Cascade)
+  item      LibraryItem   @relation(fields: [item_id], references: [id], onDelete: Cascade)
+
+  @@id([folder_id, item_id])
+  @@index([item_id])
+  @@map("library_folder_items")
+}
+
+/// A tag in a library: a name unique without regard to case (`name_key` is the name lowercased) and one of the design system's ten hues.
+model LibraryTag {
+  id         String           @id @default(uuid())
+  library_id String
+  name       String
+  name_key   String
+  /// grey, red, orange, amber, green, teal, blue, indigo, purple, or pink.
+  color      String           @default("grey")
+  created_at DateTime         @default(now())
+  updated_at DateTime         @updatedAt
+  library    Library          @relation(fields: [library_id], references: [id], onDelete: Cascade)
+  items      LibraryItemTag[]
+
+  @@unique([library_id, name_key])
+  @@map("library_tags")
+}
+
+model LibraryItemTag {
+  item_id  String
+  tag_id   String
+  added_at DateTime    @default(now())
+  item     LibraryItem @relation(fields: [item_id], references: [id], onDelete: Cascade)
+  tag      LibraryTag  @relation(fields: [tag_id], references: [id], onDelete: Cascade)
+
+  @@id([item_id, tag_id])
+  @@index([tag_id])
+  @@map("library_item_tags")
+}
+
+/// A person's own star on a chat or a project (exactly one of the two, checked by the database), private to them whatever their role. It stays while the thing is in the trash, hidden with it, so restoring brings the star back; it goes when the thing is deleted for good.
+model Star {
+  id         String   @id @default(uuid())
+  user_id    String
+  chat_id    String?
+  project_id String?
+  created_at DateTime @default(now())
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  chat       Chat?    @relation(fields: [chat_id], references: [id], onDelete: Cascade)
+  project    Project? @relation(fields: [project_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, chat_id])
+  @@unique([user_id, project_id])
+  @@index([chat_id])
+  @@index([project_id])
+  @@map("stars")
+}
+
+/// What Resend reported about a message Axya sent, through its webhook (`POST /email/webhook`): one row per event, by the webhook message's own id, so an event delivered twice is stored once. Kept 90 days (the trash purge removes older rows). A clicked link is kept without its query string, which can hold a sign-in or invitation token.
+model EmailEvent {
+  /// The webhook message's id (`svix-id`).
+  id          String   @id
+  /// Resend's id for the message the event is about.
+  email_id    String
+  /// sent, delivered, delivery_delayed, bounced, complained, opened, clicked, failed, or suppressed.
+  type        String
+  recipient   String
+  subject     String
+  /// What the provider said: a bounce's type and message, a failure's reason, the link clicked.
+  detail      String?
+  occurred_at DateTime
+  received_at DateTime @default(now())
+
+  @@index([occurred_at])
+  @@index([type, occurred_at])
+  @@index([recipient])
+  @@index([email_id])
+  @@map("email_events")
+}
+
+/// An address Axya no longer sends mail to: it bounced for good, its owner marked Axya's mail as spam, or Resend suppressed it. `EmailService.send` checks it before sending; an operator can lift it from the Mail page.
+model EmailSuppression {
+  /// The address, lowercased.
+  address    String   @id
+  /// bounced, complained, or suppressed.
+  reason     String
+  detail     String?
+  created_at DateTime @default(now())
+
+  @@map("email_suppressions")
+}
+
+/// An upload address issued for a key in the bucket. A file uploaded and then never added (the page closed between the bucket and the database) would stay in the bucket with nothing pointing at it, so the purge job looks at each key a day after it was issued and deletes the object when no row points at it; the row goes either way.
+model IssuedUpload {
+  key       String   @id
+  user_id   String
+  issued_at DateTime @default(now())
+
+  @@index([issued_at])
+  @@map("issued_uploads")
+}
+
+/// A stored object (a key in the bucket) that real deletion could not remove: retried in the background with a growing wait, and kept with its last error once the tries run out, so nothing is left in the bucket without a record. The row goes when the object is gone.
+model StorageDeletion {
+  id              String    @id @default(uuid())
+  key             String    @unique
+  /// What was being deleted for good: paper, panel, chat, project, account, or purge.
+  reason          String
+  attempts        Int       @default(0)
+  last_error      String?
+  next_attempt_at DateTime  @default(now())
+  /// When the tries ran out; the row stays as the record of an object still in the bucket.
+  gave_up_at      DateTime?
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
+
+  @@index([gave_up_at, next_attempt_at])
+  @@map("storage_deletions")
+}
+
+/// Something that happened that one person should hear about, as the bell and the notifications page show it. Written only by the server from the event itself (notifications/notifications.service.ts): the title and the excerpt are built there, never taken from a browser. Events of one kind about one thing while the row is unread are one row (`group_key`), counted in `count`, with the newest actor, excerpt, and link. The relations below are set only for a row that leads into the thing; the list hides a row whose chat, project, panel, or paper the person can no longer see (in the trash, or access lost), and a thing deleted for good takes its rows with it.
+model Notification {
+  id           String     @id @default(uuid())
+  user_id      String
+  /// What happened, one of the kinds in notifications/notification-kinds.ts (chat.message, chat.mention, security.sign_in, ...).
+  kind         String
+  /// The preference group the kind belongs to (sharing, messages, mentions, comments, papers, library, runs, plan, trash, security).
+  category     String
+  /// The order among unread rows: higher first (a mention above a message); read rows are 0.
+  rank         Int        @default(1)
+  actor_id     String?
+  /// Up to three people who acted in a grouped row, newest first.
+  actor_ids    String[]   @default([])
+  chat_id      String?
+  project_id   String?
+  panel_id     String?
+  pdf_id       String?
+  recording_id String?
+  library_id   String?
+  /// What the row is about when that is not one of the relations: an invitation's project or chat, a plan measure, a thing in the trash.
+  subject      String?
+  title        String
+  excerpt      String?
+  /// Where opening it leads, a path in the app.
+  link         String?
+  group_key    String?
+  count        Int        @default(1)
+  /// Set for an event that may happen only once (a plan limit in a month, a thing about to leave the trash), so it is raised once.
+  dedupe_key   String?
+  read_at      DateTime?
+  dismissed_at DateTime?
+  /// When the row is due to be emailed (at once, the next hour, the next morning, or after quiet hours); null when it is not to be emailed.
+  email_due_at DateTime?
+  emailed_at   DateTime?
+  pushed_at    DateTime?
+  created_at   DateTime   @default(now())
+  /// When its newest event happened.
+  occurred_at  DateTime   @default(now())
+  user         User       @relation("NotificationRecipient", fields: [user_id], references: [id], onDelete: Cascade)
+  actor        User?      @relation("NotificationActor", fields: [actor_id], references: [id], onDelete: SetNull)
+  chat         Chat?      @relation(fields: [chat_id], references: [id], onDelete: Cascade)
+  project      Project?   @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  panel        Panel?     @relation(fields: [panel_id], references: [id], onDelete: Cascade)
+  pdf          PDF?       @relation(fields: [pdf_id], references: [id], onDelete: Cascade)
+  recording    Recording? @relation(fields: [recording_id], references: [id], onDelete: Cascade)
+  library      Library?   @relation(fields: [library_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, dedupe_key])
+  @@index([user_id, dismissed_at, rank, occurred_at])
+  @@index([user_id, group_key])
+  @@index([email_due_at])
+  @@index([chat_id])
+  @@index([project_id])
+  @@map("notifications")
+}
+
+/// How one person wants to hear about things: per category, the channels that differ from the defaults (`{ "messages": { "email": false } }`); how email arrives (`now`, `hourly`, or `daily`); and a quiet window, in minutes after midnight in `time_zone`, when nothing is pushed and mail waits. Security notices ignore all of it.
+model NotificationSetting {
+  user_id     String   @id
+  channels    Json     @default("{}")
+  digest      String   @default("hourly")
+  quiet_start Int?
+  quiet_end   Int?
+  time_zone   String   @default("UTC")
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+  user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("notification_settings")
+}
+
+/// A chat or a project (exactly one) one person muted: nothing about it reaches them, security notices aside.
+model NotificationMute {
+  id         String   @id @default(uuid())
+  user_id    String
+  chat_id    String?
+  project_id String?
+  created_at DateTime @default(now())
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  chat       Chat?    @relation(fields: [chat_id], references: [id], onDelete: Cascade)
+  project    Project? @relation(fields: [project_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, chat_id])
+  @@unique([user_id, project_id])
+  @@map("notification_mutes")
+}
+
+/// A browser that asked for push messages: the push service's address and the keys its messages are encrypted to (RFC 8291). Removed when the push service says it is gone (404 or 410), after repeated failures, or when it expires.
+model PushSubscription {
+  id              String    @id @default(uuid())
+  user_id         String
+  endpoint        String    @unique
+  p256dh          String
+  auth            String
+  user_agent      String?
+  expires_at      DateTime?
+  failures        Int       @default(0)
+  last_success_at DateTime?
+  created_at      DateTime  @default(now())
+  user            User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@map("push_subscriptions")
+}
+
+/// An unsubscribe link from a notification email that was used, by its token's id, so one link works once.
+model NotificationUnsubscribe {
+  token_id String   @id
+  user_id  String
+  category String
+  used_at  DateTime @default(now())
+
+  @@index([user_id])
+  @@map("notification_unsubscribes")
+}
+
+/// A person's account at a place their files or papers live (github, drive, dropbox, onedrive, zotero, or test, the development source), connected through OAuth (OAuth 1.0a for Zotero, whose API key is kept as the access token). The tokens are sealed with AES-256-GCM under CONNECTIONS_TOKEN_KEY and never leave the server; `account_label` is what the person sees (a login or an address). `status` is active, or reconnect once the provider refused a refresh, with the kind of failure in `last_error`. One account per provider for each person.
+model Connection {
+  id                 String         @id @default(uuid())
+  user_id            String
+  provider           String
+  account_id         String
+  account_label      String
+  /// v1.nonce.tag.ciphertext, each part base64.
+  sealed_access      String
+  sealed_refresh     String?
+  access_expires_at  DateTime?
+  refresh_expires_at DateTime?
+  status             String         @default("active")
+  last_error         String?
+  refreshed_at       DateTime?
+  /// For a provider synced into the papers library (Zotero): the provider's library version the last finished sync reached, so the next asks only for what changed since; null before the first.
+  sync_cursor        String?
+  /// syncing, ready, or failed with `sync_error`, a sentence for the person; null before the first sync.
+  sync_status        String?
+  sync_error         String?
+  /// What the last sync did ({ added, updated, removed, folders, skipped }), or how far the one running has got ({ done, total }).
+  sync_summary       Json?
+  /// The lease of the sync in progress, renewed as it works, so two servers never sync one account at once.
+  sync_claimed_at    DateTime?
+  synced_at          DateTime?
+  created_at         DateTime       @default(now())
+  updated_at         DateTime       @updatedAt
+  user               User           @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  sources            LinkedSource[]
+  zotero_records     ZoteroRecord[]
+
+  @@unique([user_id, provider])
+  @@map("connections")
+}
+
+/// What a Zotero sync brought into the person's library, by Zotero's own key, so the next sync changes the same rows: a collection as a library folder (`folder_id`), an item as a library paper (`item_id`), or an item's PDF attachment (`parent_key` is its item). `version` is the object's Zotero version when last read. `tags` and `collections` are what the sync last applied to the paper, so a tag or folder removed in Zotero is removed here and the person's own are left alone. A row whose folder or paper the person deleted here keeps its key with no target, and that object is not brought back. `pdf_key` and `pdf_name` are the item's first PDF attachment, fetched from Zotero when the paper is added to a chat.
+model ZoteroRecord {
+  id            String         @id @default(uuid())
+  connection_id String
+  kind          String
+  key           String
+  version       Int            @default(0)
+  folder_id     String?
+  item_id       String?
+  parent_key    String?
+  name          String?
+  tags          Json?
+  collections   Json?
+  pdf_key       String?
+  pdf_name      String?
+  created_at    DateTime       @default(now())
+  updated_at    DateTime       @updatedAt
+  connection    Connection     @relation(fields: [connection_id], references: [id], onDelete: Cascade)
+  folder        LibraryFolder? @relation(fields: [folder_id], references: [id], onDelete: SetNull)
+  item          LibraryItem?   @relation(fields: [item_id], references: [id], onDelete: SetNull)
+
+  @@unique([connection_id, kind, key])
+  @@index([item_id])
+  @@index([folder_id])
+  @@index([connection_id, parent_key])
+  @@map("zotero_records")
+}
+
+/// One OAuth round trip that was started and not yet finished: `id` is the SHA-256 of the state value the provider carries back, so the value itself is never stored. It is bound to the person and to the session that started it, holds the sealed PKCE verifier and where to return, lasts ten minutes, and is deleted when used, so it works once. `chat_id` or `project_id` is where files picked during the round trip (Google's picker) are added.
+model ConnectionState {
+  id              String   @id
+  user_id         String
+  session_id      String?
+  provider        String
+  sealed_verifier String
+  return_to       String?
+  chat_id         String?
+  project_id      String?
+  expires_at      DateTime
+  created_at      DateTime @default(now())
+  user            User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([expires_at])
+  @@map("connection_states")
+}
+
+/// Something a chat or a project (exactly one, checked by the database) reads from a provider: a repository at a branch with a path filter, a folder, or chosen files (`kind`, with `target` saying which). The server reads it in the background: `status` is reading, ready, or failed with `error`, a sentence for the person; `claimed_at` is the lease of the read in progress. `revision` is what was last read (a commit), `changes` what the last read found (`{ added, changed, removed }`), and `skipped` the files it did not read and why. `connection_id` goes null when the person disconnects the account: what was read stays as a copy and can no longer be refreshed.
+model LinkedSource {
+  id            String       @id @default(uuid())
+  chat_id       String?
+  project_id    String?
+  provider      String
+  connection_id String?
+  added_by      String
+  kind          String
+  title         String
+  target        Json
+  revision      String?
+  status        String       @default("reading")
+  error         String?
+  files_total   Int          @default(0)
+  files_done    Int          @default(0)
+  changes       Json?
+  skipped       Json?
+  claimed_at    DateTime?
+  read_at       DateTime?
+  created_at    DateTime     @default(now())
+  updated_at    DateTime     @updatedAt
+  chat          Chat?        @relation(fields: [chat_id], references: [id], onDelete: Cascade)
+  project       Project?     @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  connection    Connection?  @relation(fields: [connection_id], references: [id], onDelete: SetNull)
+  adder         User         @relation(fields: [added_by], references: [id], onDelete: Cascade)
+  files         SourceFile[]
+
+  @@index([chat_id])
+  @@index([project_id])
+  @@index([status, claimed_at])
+  @@map("linked_sources")
+}
+
+/// One version of one file a linked source read. A file that changed at the provider gets a new row (`version` one higher, `current` true) and the row before it stays, `current` false, while a message cites it, so a citation always opens the text it quoted. `kind` is markdown, latex, text, or code (with `text`, which passages count lines in), or pdf: in a chat the paper is a row of pdfs (`pdf_id`), read and shown as an uploaded one; with a project its file is in the bucket (`s3_key`) and its pages are passages here. `revision` is the content's identity at the provider (a blob id, a rev, a checksum), which a refresh compares.
+model SourceFile {
+  id              String          @id @default(uuid())
+  source_id       String
+  path            String
+  external_id     String
+  revision        String
+  kind            String
+  language        String?
+  size            Int
+  version         Int             @default(1)
+  current         Boolean         @default(true)
+  text            String?
+  line_count      Int?
+  pdf_id          String?
+  s3_key          String?
+  total_pages     Int?
+  created_at      DateTime        @default(now())
+  source          LinkedSource    @relation(fields: [source_id], references: [id], onDelete: Cascade)
+  pdf             PDF?            @relation(fields: [pdf_id], references: [id], onDelete: SetNull)
+  passages        SourcePassage[]
+  message_sources MessageSource[]
+
+  @@index([source_id, current])
+  @@index([pdf_id])
+  @@index([s3_key])
+  @@map("source_files")
+}
+
+/// A passage of a linked file, the unit retrieval searches: for text and code its lines (`line_start` to `line_end`, from 1, both included), for a project's PDF its page. `tsv` is generated by Postgres from `text`, as pdf_chunks.tsv is.
+model SourcePassage {
+  id              String                   @id @default(uuid())
+  file_id         String
+  passage_index   Int
+  line_start      Int
+  line_end        Int
+  page            Int?
+  text            String
+  word_count      Int
+  tsv             Unsupported("tsvector")? @default(dbgenerated("to_tsvector('english'::regconfig, text)"))
+  file            SourceFile               @relation(fields: [file_id], references: [id], onDelete: Cascade)
+  /// The passage's embedding for retrieval by meaning: unit-length float32 numbers, little-endian, as bytes (ai/embeddings/embedding-vectors.ts). Null until the embeddings worker reaches it, and always when no EMBEDDING_PROVIDER is set.
+  embedding       Bytes?
+  /// What `embedding` was made with ("openai:text-embedding-3-small:1024"); a passage whose label is not the current one is embedded again, never compared across models. Set with a null embedding for a passage the provider would not embed.
+  embedding_model String?
+
+  @@unique([file_id, passage_index])
+  @@index([tsv], type: Gin)
+  @@index([embedding_model])
+  @@map("source_passages")
+}
+
+/// A person's flashcard (cards/): a front and a back in Markdown with $math$, the chat it was saved from when there is one, and its schedule under FSRS-6 (cards/fsrs.ts, from the harness): the phase, the learning step, stability and difficulty, when it is next due, and how often it was reviewed and forgotten. Only its owner reads it.
+model Flashcard {
+  id          String            @id @default(uuid())
+  user_id     String
+  front       String
+  back        String
+  /// The chat it was saved from; not a relation, so a card outlives its chat.
+  chat_id     String?
+  created_at  DateTime          @default(now())
+  updated_at  DateTime          @updatedAt
+  phase       String            @default("new")
+  step        Int               @default(0)
+  stability   Float             @default(0)
+  difficulty  Float             @default(0)
+  due         DateTime          @default(now())
+  last_review DateTime?
+  reps        Int               @default(0)
+  lapses      Int               @default(0)
+  user        User              @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  reviews     FlashcardReview[]
+
+  @@index([user_id, due])
+  @@map("flashcards")
+}
+
+/// One review of a flashcard: the rating given (1 Again, 2 Hard, 3 Good, 4 Easy) and when.
+model FlashcardReview {
+  id          String    @id @default(uuid())
+  card_id     String
+  user_id     String
+  rating      Int
+  reviewed_at DateTime  @default(now())
+  card        Flashcard @relation(fields: [card_id], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, reviewed_at])
+  @@map("flashcard_reviews")
+}

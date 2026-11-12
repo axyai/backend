@@ -2,6 +2,7 @@
  * The one place that answers "may this person read, change, invite to, manage the members of, or own this project". A project's owner is `projects.created_by`; everyone else needs an active row in `project_members`, whose `role` is viewer, editor, or admin.
  */
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import type { PrismaService } from '../../prisma/prisma.service';
 import { inTrash } from './trash';
 
 export const PROJECT_MEMBER_ROLES = ['viewer', 'editor', 'admin'] as const;
@@ -83,7 +84,7 @@ export function canGrantProjectRole(
 
 /** Returns null when the project does not exist or is in the trash (only the trash routes reach a trashed project). A role stored in the database that is not one of the known three counts as viewer, the least it could mean. */
 export async function getProjectAccess(
-  prisma: any,
+  prisma: PrismaService,
   userId: string,
   projectId: string,
 ): Promise<ProjectAccess | null> {
@@ -113,7 +114,7 @@ export async function getProjectAccess(
 
 /** Answers 404 when the project is missing or the person cannot see it, and 403 when they can see it but may not take the action. */
 export async function assertProjectAccess(
-  prisma: any,
+  prisma: PrismaService,
   userId: string,
   projectId: string,
   action: ProjectAction,

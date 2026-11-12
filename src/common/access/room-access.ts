@@ -1,3 +1,7 @@
+/**
+ * Who may join a live collaboration room. Room names are `chat:<id>`, `project:<id>`, or `pdf:<id>`, and joining one needs the same access as reading the chat, the project, or the PDF's chat over HTTP. The live connection (yjs/yjs.gateway.ts) checks chats with chat-access.ts directly; this stays for any room named this way.
+ */
+import type { PrismaService } from '../../prisma/prisma.service';
 import { chatAccessAllows, getChatAccess } from './chat-access';
 import { getProjectAccess, projectRoleAllows } from './project-access';
 import { hiddenRow } from './trash';
@@ -16,7 +20,7 @@ export function parseRoomName(
 
 /** True only when the room name is well formed and the person may read what it names. Any failure, including a database error, refuses. */
 export async function canJoinRoom(
-  prisma: any,
+  prisma: PrismaService,
   userId: string,
   roomName: string,
 ): Promise<boolean> {

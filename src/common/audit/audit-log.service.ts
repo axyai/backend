@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
 import { Request } from 'express';
 
 export enum AuditAction {
@@ -72,7 +73,7 @@ interface AuditLogEntry {
 
 @Injectable()
 export class AuditLogService {
-  constructor(private prisma: any) {}
+  constructor(private prisma: PrismaService) {}
 
   /**
    * Log an auditable event. This is fire-and-forget — audit logging

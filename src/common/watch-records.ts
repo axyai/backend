@@ -1,3 +1,5 @@
+import type { Prisma } from '../../generated/prisma/client';
+import type { PrismaService } from '../prisma/prisma.service';
 
 /**
  * What the server writes down about its own background work so the operators' panel can say when it last happened: the last Stripe webhook event (its type, when it came, and whether it was handled, never its payload) and the last run of the trash purge (when, and what it removed), and the last alert posted to the operators' webhook (which, when, and whether it arrived). Each is one row of platform_settings, overwritten each time, so it costs one small write and never grows. A failure to write one is never allowed to fail the work it describes.
@@ -38,10 +40,10 @@ export interface AlertDeliveryRecord {
   status: number | null;
 }
 
-type Db = Pick<any, 'platformSetting'>;
+type Db = Pick<PrismaService, 'platformSetting'>;
 
 async function write(db: Db, key: string, value: object) {
-  const json = value as any;
+  const json = value as Prisma.InputJsonValue;
   await db.platformSetting.upsert({
     where: { key },
     create: { key, value: json },

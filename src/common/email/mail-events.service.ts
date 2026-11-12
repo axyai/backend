@@ -4,6 +4,7 @@ import {
   OnApplicationShutdown,
   OnModuleInit,
 } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
 
 /** The email events Axya keeps, as Resend names them without the `email.` prefix. */
 export const MAIL_EVENT_TYPES = [
@@ -62,7 +63,7 @@ export class MailEventsService implements OnModuleInit, OnApplicationShutdown {
   private timer: NodeJS.Timeout | null = null;
   now = () => new Date();
 
-  constructor(private readonly prisma: any) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   /** Events past MAIL_EVENT_DAYS are removed once a day; several copies of the server doing it at once remove the same rows. */
   onModuleInit() {

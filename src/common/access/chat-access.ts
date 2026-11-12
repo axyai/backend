@@ -2,6 +2,7 @@
  * The one place that answers "may this person read, write in, invite to, or own this chat", and the same for the things that live in a chat (messages, panels, PDFs, highlights, and recordings). A chat's owner is `chats.created_by`. A row in `chat_participants` lets a person read and write in it. A chat that belongs to a project is also open to that project's people: every active member can read it, and editors, admins, and the project's owner can write in it. Only the chat's owner can invite to it or delete it.
  */
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import type { PrismaService } from '../../prisma/prisma.service';
 import {
   isProjectMemberRole,
   projectRoleAllows,
@@ -45,7 +46,7 @@ export function chatAccessAllows(
 
 /** Returns null when the chat does not exist or is in the trash (itself or through its project): a trashed chat is gone for everyone, its owner included, except through the trash routes (trash/trash.service.ts). */
 export async function getChatAccess(
-  prisma: any,
+  prisma: PrismaService,
   userId: string,
   chatId: string,
 ): Promise<ChatAccess | null> {
@@ -93,7 +94,7 @@ export async function getChatAccess(
 
 /** Of these chats, the ones this person may read now, by getChatAccess's rule in one query: their own, ones they take part in, and ones in a project they created or are an active member of; none in the trash. For lists that mention chats by name (a library's papers), so a person removed from a chat stops seeing it there. */
 export async function readableChatIds(
-  prisma: any,
+  prisma: PrismaService,
   userId: string,
   chatIds: string[],
 ): Promise<Set<string>> {
@@ -120,7 +121,7 @@ export async function readableChatIds(
 
 /** Answers 404 when the chat is missing or the person cannot see it, and 403 when they can see it but may not take the action. */
 export async function assertChatAccess(
-  prisma: any,
+  prisma: PrismaService,
   userId: string,
   chatId: string,
   action: ChatAction,
@@ -137,7 +138,7 @@ export async function assertChatAccess(
 
 /** Checks access to the chat a row belongs to, answering with the row's own 404 message when the row is missing or its chat is hidden from the person. */
 async function assertChatOf<T extends { chat_id: string }>(
-  prisma: any,
+  prisma: PrismaService,
   userId: string,
   row: T | null,
   action: ChatAction,
@@ -167,7 +168,7 @@ export const RECORDING_NOT_FOUND =
 
 /** A deleted message is gone for everyone here, as if it never was; `deleted` asks for one that is deleted instead, which only putting it back does. */
 export async function assertMessageAccess(
-  prisma: any,
+  prisma: PrismaService,
   userId: string,
   messageId: string,
   action: ChatAction,
@@ -190,7 +191,7 @@ export async function assertMessageAccess(
 }
 
 export async function assertPanelAccess(
-  prisma: any,
+  prisma: PrismaService,
   userId: string,
   panelId: string,
   action: ChatAction,
@@ -212,7 +213,7 @@ export async function assertPanelAccess(
 }
 
 export async function assertPdfAccess(
-  prisma: any,
+  prisma: PrismaService,
   userId: string,
   pdfId: string,
   action: ChatAction,
@@ -234,7 +235,7 @@ export async function assertPdfAccess(
 }
 
 export async function assertRecordingAccess(
-  prisma: any,
+  prisma: PrismaService,
   userId: string,
   recordingId: string,
   action: ChatAction,
@@ -256,7 +257,7 @@ export async function assertRecordingAccess(
 }
 
 export async function assertHighlightAccess(
-  prisma: any,
+  prisma: PrismaService,
   userId: string,
   highlightId: string,
   action: ChatAction,
