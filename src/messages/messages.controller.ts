@@ -14,6 +14,7 @@ import {
   Optional,
   Query,
 } from '@nestjs/common';
+import { MessagesService } from './messages.service';
 import { CreateMessageDto } from './dto/create-message.dto';
 import { UpdateMessageDto } from './dto/update-message.dto';
 import { ListMessagesQuery } from './dto/list-messages.query';
@@ -28,7 +29,7 @@ import {
 @Controller('messages')
 export class MessagesController {
   constructor(
-    private readonly messagesService: any,
+    private readonly messagesService: MessagesService,
     private readonly prisma: PrismaService,
     /** Tells everyone in the chat about a new, edited, or deleted message. */
     @Optional() private readonly live?: any,

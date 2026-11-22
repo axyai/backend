@@ -11,8 +11,10 @@ import {
   Query,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
+import { ChatsService } from './chats.service';
 import { CreateChatDto } from './dto/create-chat.dto';
 import { UpdateChatDto } from './dto/update-chat.dto';
+import { MessagesService } from '../messages/messages.service';
 import { CreateChatMessageDto } from '../messages/dto/create-message.dto';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { PrismaService } from '../prisma/prisma.service';
@@ -21,8 +23,8 @@ import { assertChatAccess } from '../common/access/chat-access';
 @Controller('chats')
 export class ChatsController {
   constructor(
-    private readonly chatsService: any,
-    private readonly messagesService: any,
+    private readonly chatsService: ChatsService,
+    private readonly messagesService: MessagesService,
     private readonly prisma: PrismaService,
     @Optional() private readonly live?: any,
     /** Deleting moves the chat to the trash (trash/trash.service.ts). */

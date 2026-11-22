@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ChatsService } from './chats.service';
 import { ChatsController } from './chats.controller';
 import { PrismaService } from '../prisma/prisma.service';
 import { MessagesModule } from '../messages/messages.module';
@@ -6,7 +7,7 @@ import { MessagesModule } from '../messages/messages.module';
 @Module({
   imports: [MessagesModule],
   controllers: [ChatsController],
-  providers: [ PrismaService],
-  exports: [],
+  providers: [ChatsService, PrismaService],
+  exports: [ChatsService],
 })
 export class ChatsModule {}
