@@ -1,0 +1,176 @@
+{
+ "status": "ok",
+ "message-type": "work-list",
+ "message-version": "1.0.0",
+ "message": {
+  "facets": {},
+  "total-results": 185318,
+  "items": [
+   {
+    "abstract": "<jats:p> This work is concerned with finite range bounds on the variance of individual eigenvalues of Wigner random matrices, in the bulk and at the edge of the spectrum, as well as for some intermediate eigenvalues. Relying on the GUE example, which needs to be investigated first, the main bounds are extended to families of Hermitian Wigner matrices by means of the Tao and Vu Four Moment Theorem and recent localization results by Erdös, Yau and Yin. The case of real Wigner matrices is obtained from interlacing formulas. As an application, bounds on the expected 2-Wasserstein distance between the empirical spectral measure and the semicircle law are derived. Similar results are available for random covariance matrices. </jats:p>",
+    "DOI": "10.1142/s2010326312500074",
+    "type": "journal-article",
+    "is-referenced-by-count": 17,
+    "title": [
+     "EIGENVALUE VARIANCE BOUNDS FOR WIGNER AND COVARIANCE RANDOM MATRICES"
+    ],
+    "author": [
+     {
+      "given": "S.",
+      "family": "DALLAPORTA",
+      "sequence": "first",
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     }
+    ],
+    "container-title": [
+     "Random Matrices: Theory and Applications"
+    ],
+    "link": [
+     {
+      "URL": "https://www.worldscientific.com/doi/pdf/10.1142/S2010326312500074",
+      "content-type": "unspecified",
+      "content-version": "vor",
+      "intended-application": "similarity-checking"
+     }
+    ],
+    "score": 32.38315,
+    "issued": {
+     "date-parts": [
+      [
+       2012,
+       7
+      ]
+     ]
+    },
+    "published": {
+     "date-parts": [
+      [
+       2012,
+       7
+      ]
+     ]
+    }
+   },
+   {
+    "abstract": "<jats:p>We establish precise right-tail small deviation estimates for the largest eigenvalue of real symmetric and complex Hermitian matrices whose entries are independent random variables with uniformly bounded moments. The proof relies on a Green function comparison along a continuous interpolating matrix flow for a long time. Less precise estimates are also obtained in the left tail.</jats:p>",
+    "DOI": "10.3150/22-bej1490",
+    "type": "journal-article",
+    "is-referenced-by-count": 5,
+    "title": [
+     "Small deviation estimates for the largest eigenvalue of Wigner matrices"
+    ],
+    "author": [
+     {
+      "given": "László",
+      "family": "Erdős",
+      "sequence": "first",
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     },
+     {
+      "given": "Yuanyuan",
+      "family": "Xu",
+      "sequence": "additional",
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     }
+    ],
+    "container-title": [
+     "Bernoulli"
+    ],
+    "score": 31.200275,
+    "issued": {
+     "date-parts": [
+      [
+       2023,
+       5,
+       1
+      ]
+     ]
+    },
+    "published": {
+     "date-parts": [
+      [
+       2023,
+       5,
+       1
+      ]
+     ]
+    }
+   },
+   {
+    "DOI": "10.1090/surv/171/18",
+    "type": "book-chapter",
+    "is-referenced-by-count": 0,
+    "title": [
+     "Wigner ensembles"
+    ],
+    "author": [
+     {
+      "given": "Leonid",
+      "family": "Pastur",
+      "sequence": "first",
+      "role": [
+       {
+        "role": "author",
+        "vocabulary": "crossref"
+       }
+      ]
+     },
+     {
+      "given": "Mariya",
+      "family": "Shcherbina",
+      "sequence": "additional",
+      "role": [
+       {
+        "role": "author",
+        "vocabulary": "crossref"
+       }
+      ]
+     }
+    ],
+    "container-title": [
+     "Mathematical Surveys and Monographs",
+     "Eigenvalue Distribution of Large Random Matrices"
+    ],
+    "score": 29.990587,
+    "issued": {
+     "date-parts": [
+      [
+       2011,
+       7,
+       13
+      ]
+     ]
+    },
+    "published": {
+     "date-parts": [
+      [
+       2011,
+       7,
+       13
+      ]
+     ]
+    }
+   }
+  ],
+  "items-per-page": 3,
+  "query": {
+   "start-index": 0,
+   "search-terms": "eigenvalue gaps Wigner matrices"
+  }
+ }
+}

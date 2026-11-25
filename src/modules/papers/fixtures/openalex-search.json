@@ -1,0 +1,773 @@
+{
+ "meta": {
+  "count": 12612,
+  "page": 1,
+  "per_page": 3
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W2905834977",
+   "doi": "https://doi.org/10.4171/jems/1141",
+   "display_name": "Extreme gaps between eigenvalues of Wigner matrices",
+   "publication_year": 2021,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "display_name": "Paul Bourgade"
+     }
+    }
+   ],
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.4171/jems/1141",
+    "pdf_url": null,
+    "is_oa": true,
+    "source": {
+     "display_name": "Journal of the European Mathematical Society"
+    }
+   },
+   "open_access": {
+    "is_oa": true,
+    "oa_status": "diamond",
+    "oa_url": "https://doi.org/10.4171/jems/1141",
+    "any_repository_has_fulltext": true
+   },
+   "best_oa_location": {
+    "landing_page_url": "https://doi.org/10.4171/jems/1141",
+    "pdf_url": null,
+    "is_oa": true,
+    "source": {
+     "display_name": "Journal of the European Mathematical Society"
+    }
+   },
+   "cited_by_count": 60,
+   "abstract_inverted_index": {
+    "This": [
+     0,
+     61
+    ],
+    "paper": [
+     1
+    ],
+    "proves": [
+     2
+    ],
+    "universality": [
+     3,
+     72
+    ],
+    "of": [
+     4,
+     7,
+     15,
+     26,
+     52,
+     70,
+     91
+    ],
+    "the": [
+     5,
+     8,
+     24,
+     27,
+     33,
+     53,
+     74,
+     77,
+     87,
+     94
+    ],
+    "distribution": [
+     6,
+     96
+    ],
+    "smallest": [
+     9
+    ],
+    "and": [
+     10,
+     48,
+     67,
+     76
+    ],
+    "largest": [
+     11
+    ],
+    "gaps": [
+     12
+    ],
+    "between": [
+     13
+    ],
+    "eigenvalues": [
+     14
+    ],
+    "generalized": [
+     16,
+     98
+    ],
+    "Wigner": [
+     17,
+     99
+    ],
+    "matrices,": [
+     18
+    ],
+    "under": [
+     19
+    ],
+    "some": [
+     20
+    ],
+    "smoothness": [
+     21
+    ],
+    "assumption": [
+     22
+    ],
+    "for": [
+     23,
+     97
+    ],
+    "density": [
+     25
+    ],
+    "entries.": [
+     28
+    ],
+    "The": [
+     29
+    ],
+    "proof": [
+     30,
+     69
+    ],
+    "relies": [
+     31
+    ],
+    "on": [
+     32
+    ],
+    "Erdős–Schlein–Yau": [
+     34
+    ],
+    "dynamic": [
+     35
+    ],
+    "approach.": [
+     36
+    ],
+    "We": [
+     37
+    ],
+    "exhibit": [
+     38
+    ],
+    "a": [
+     39,
+     44,
+     58,
+     65
+    ],
+    "new": [
+     40
+    ],
+    "observable": [
+     41,
+     62
+    ],
+    "that": [
+     42
+    ],
+    "satisfies": [
+     43
+    ],
+    "stochastic": [
+     45
+    ],
+    "advection": [
+     46
+    ],
+    "equation": [
+     47
+    ],
+    "reduces": [
+     49
+    ],
+    "local": [
+     50
+    ],
+    "relaxation": [
+     51
+    ],
+    "Dyson": [
+     54
+    ],
+    "Brownian": [
+     55
+    ],
+    "motion": [
+     56
+    ],
+    "to": [
+     57,
+     93
+    ],
+    "maximum": [
+     59
+    ],
+    "principle.": [
+     60
+    ],
+    "also": [
+     63
+    ],
+    "provides": [
+     64
+    ],
+    "simple": [
+     66
+    ],
+    "unified": [
+     68
+    ],
+    "gap": [
+     71
+    ],
+    "in": [
+     73
+    ],
+    "bulk": [
+     75
+    ],
+    "edge,": [
+     78
+    ],
+    "which": [
+     79
+    ],
+    "is": [
+     80
+    ],
+    "quantitative.": [
+     81
+    ],
+    "To": [
+     82
+    ],
+    "illustrate": [
+     83
+    ],
+    "this,": [
+     84
+    ],
+    "we": [
+     85
+    ],
+    "give": [
+     86
+    ],
+    "first": [
+     88
+    ],
+    "explicit": [
+     89
+    ],
+    "rate": [
+     90
+    ],
+    "convergence": [
+     92
+    ],
+    "Tracy–Widom": [
+     95
+    ],
+    "matrices.": [
+     100
+    ]
+   },
+   "ids": {
+    "openalex": "https://openalex.org/W2905834977",
+    "doi": "https://doi.org/10.4171/jems/1141",
+    "mag": "2905834977"
+   },
+   "locations": [
+    {
+     "landing_page_url": "https://doi.org/10.4171/jems/1141",
+     "pdf_url": null,
+     "is_oa": true,
+     "source": {
+      "display_name": "Journal of the European Mathematical Society"
+     }
+    },
+    {
+     "landing_page_url": "http://arxiv.org/abs/1812.10376",
+     "pdf_url": "https://arxiv.org/pdf/1812.10376",
+     "is_oa": true,
+     "source": {
+      "display_name": "arXiv (Cornell University)"
+     }
+    },
+    {
+     "landing_page_url": "https://arxiv.org/pdf/1812.10376.pdf",
+     "pdf_url": null,
+     "is_oa": true,
+     "source": {
+      "display_name": "arXiv (Cornell University)"
+     }
+    },
+    {
+     "landing_page_url": "https://doi.org/10.48550/arxiv.1812.10376",
+     "pdf_url": null,
+     "is_oa": true,
+     "source": {
+      "display_name": "arXiv (Cornell University)"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W1979957128",
+   "doi": "https://doi.org/10.1016/j.aim.2011.12.010",
+   "display_name": "Rigidity of eigenvalues of generalized Wigner matrices",
+   "publication_year": 2011,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "display_name": "László Erdős"
+     }
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "display_name": "Horng‐Tzer Yau"
+     }
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "display_name": "Jun O. S. Yin"
+     }
+    }
+   ],
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1016/j.aim.2011.12.010",
+    "pdf_url": null,
+    "is_oa": true,
+    "source": {
+     "display_name": "Advances in Mathematics"
+    }
+   },
+   "open_access": {
+    "is_oa": true,
+    "oa_status": "bronze",
+    "oa_url": "https://doi.org/10.1016/j.aim.2011.12.010",
+    "any_repository_has_fulltext": true
+   },
+   "best_oa_location": {
+    "landing_page_url": "https://doi.org/10.1016/j.aim.2011.12.010",
+    "pdf_url": null,
+    "is_oa": true,
+    "source": {
+     "display_name": "Advances in Mathematics"
+    }
+   },
+   "cited_by_count": 346,
+   "abstract_inverted_index": null,
+   "ids": {
+    "openalex": "https://openalex.org/W1979957128",
+    "doi": "https://doi.org/10.1016/j.aim.2011.12.010",
+    "mag": "1979957128"
+   },
+   "locations": [
+    {
+     "landing_page_url": "https://doi.org/10.1016/j.aim.2011.12.010",
+     "pdf_url": null,
+     "is_oa": true,
+     "source": {
+      "display_name": "Advances in Mathematics"
+     }
+    },
+    {
+     "landing_page_url": "http://arxiv.org/abs/1007.4652",
+     "pdf_url": "https://arxiv.org/pdf/1007.4652",
+     "is_oa": true,
+     "source": {
+      "display_name": "arXiv (Cornell University)"
+     }
+    },
+    {
+     "landing_page_url": "http://nrs.harvard.edu/urn-3:HUL.InstRepos:25426536",
+     "pdf_url": null,
+     "is_oa": true,
+     "source": {
+      "display_name": "Digital Access to Scholarship at Harvard (DASH) (Harvard University)"
+     }
+    },
+    {
+     "landing_page_url": "https://doi.org/10.48550/arxiv.1007.4652",
+     "pdf_url": null,
+     "is_oa": true,
+     "source": {
+      "display_name": "arXiv (Cornell University)"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4416256602",
+   "doi": "https://doi.org/10.1214/26-ejp1601",
+   "display_name": "Quantitative gap universality for Wigner matrices",
+   "publication_year": 2026,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "display_name": "Albert Zhang"
+     }
+    }
+   ],
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1214/26-ejp1601",
+    "pdf_url": "https://projecteuclid.org/journals/electronic-journal-of-probability/volume-31/issue-none/Quantitative-gap-universality-for-Wigner-matrices/10.1214/26-EJP1601.pdf",
+    "is_oa": true,
+    "source": {
+     "display_name": "Electronic Journal of Probability"
+    }
+   },
+   "open_access": {
+    "is_oa": true,
+    "oa_status": "gold",
+    "oa_url": "https://projecteuclid.org/journals/electronic-journal-of-probability/volume-31/issue-none/Quantitative-gap-universality-for-Wigner-matrices/10.1214/26-EJP1601.pdf",
+    "any_repository_has_fulltext": true
+   },
+   "best_oa_location": {
+    "landing_page_url": "https://doi.org/10.1214/26-ejp1601",
+    "pdf_url": "https://projecteuclid.org/journals/electronic-journal-of-probability/volume-31/issue-none/Quantitative-gap-universality-for-Wigner-matrices/10.1214/26-EJP1601.pdf",
+    "is_oa": true,
+    "source": {
+     "display_name": "Electronic Journal of Probability"
+    }
+   },
+   "cited_by_count": 4,
+   "abstract_inverted_index": {
+    "We": [
+     0
+    ],
+    "obtain": [
+     1
+    ],
+    "the": [
+     2,
+     10,
+     19,
+     22,
+     37,
+     55,
+     64,
+     79,
+     90,
+     96
+    ],
+    "explicit": [
+     3
+    ],
+    "rate": [
+     4
+    ],
+    "of": [
+     5,
+     14,
+     21,
+     26,
+     89,
+     105
+    ],
+    "convergence": [
+     6
+    ],
+    "N−1": [
+     7
+    ],
+    "2+ε": [
+     8
+    ],
+    "for": [
+     9,
+     24,
+     95,
+     107
+    ],
+    "gaps": [
+     11,
+     92
+    ],
+    "between": [
+     12,
+     93
+    ],
+    "eigenvalues": [
+     13,
+     94,
+     106
+    ],
+    "generalized": [
+     15
+    ],
+    "Wigner": [
+     16
+    ],
+    "matrices": [
+     17,
+     110
+    ],
+    "in": [
+     18
+    ],
+    "bulk": [
+     20
+    ],
+    "spectrum,": [
+     23
+    ],
+    "distributions": [
+     25
+    ],
+    "matrix": [
+     27
+    ],
+    "entries": [
+     28,
+     112
+    ],
+    "possibly": [
+     29
+    ],
+    "atomic": [
+     30
+    ],
+    "and": [
+     31,
+     42
+    ],
+    "supported": [
+     32,
+     113
+    ],
+    "on": [
+     33,
+     114
+    ],
+    "enough": [
+     34
+    ],
+    "points,": [
+     35
+    ],
+    "quantifying": [
+     36
+    ],
+    "universality": [
+     38,
+     88
+    ],
+    "result": [
+     39
+    ],
+    "by": [
+     40,
+     48
+    ],
+    "Erdős": [
+     41
+    ],
+    "Yau": [
+     43
+    ],
+    "[17].": [
+     44
+    ],
+    "The": [
+     45
+    ],
+    "proof": [
+     46
+    ],
+    "proceeds": [
+     47
+    ],
+    "a": [
+     49,
+     101
+    ],
+    "Green": [
+     50
+    ],
+    "function": [
+     51
+    ],
+    "comparison,": [
+     52
+    ],
+    "coupled": [
+     53
+    ],
+    "with": [
+     54,
+     111
+    ],
+    "relaxation": [
+     56
+    ],
+    "estimate": [
+     57
+    ],
+    "from": [
+     58
+    ],
+    "[5].": [
+     59
+    ],
+    "In": [
+     60
+    ],
+    "particular,": [
+     61
+    ],
+    "we": [
+     62
+    ],
+    "extend": [
+     63
+    ],
+    "4": [
+     65
+    ],
+    "moment": [
+     66
+    ],
+    "matching": [
+     67
+    ],
+    "method": [
+     68,
+     85
+    ],
+    "[34]": [
+     69
+    ],
+    "to": [
+     70,
+     74,
+     78
+    ],
+    "arbitrary": [
+     71
+    ],
+    "moments,": [
+     72
+    ],
+    "allowing": [
+     73
+    ],
+    "compare": [
+     75
+    ],
+    "resolvents": [
+     76
+    ],
+    "down": [
+     77
+    ],
+    "submicroscopic": [
+     80
+    ],
+    "scale": [
+     81
+    ],
+    "N−3": [
+     82
+    ],
+    "2+ε.": [
+     83
+    ],
+    "This": [
+     84
+    ],
+    "also": [
+     86
+    ],
+    "gives": [
+     87
+    ],
+    "smallest": [
+     91
+    ],
+    "Hermitian": [
+     97
+    ],
+    "symmetry": [
+     98
+    ],
+    "class,": [
+     99
+    ],
+    "providing": [
+     100
+    ],
+    "universal,": [
+     102
+    ],
+    "optimal": [
+     103
+    ],
+    "separation": [
+     104
+    ],
+    "discrete": [
+     108
+    ],
+    "random": [
+     109
+    ],
+    "Ω(1)": [
+     115
+    ],
+    "points.": [
+     116
+    ]
+   },
+   "ids": {
+    "openalex": "https://openalex.org/W4416256602",
+    "doi": "https://doi.org/10.1214/26-ejp1601"
+   },
+   "locations": [
+    {
+     "landing_page_url": "https://doi.org/10.1214/26-ejp1601",
+     "pdf_url": "https://projecteuclid.org/journals/electronic-journal-of-probability/volume-31/issue-none/Quantitative-gap-universality-for-Wigner-matrices/10.1214/26-EJP1601.pdf",
+     "is_oa": true,
+     "source": {
+      "display_name": "Electronic Journal of Probability"
+     }
+    },
+    {
+     "landing_page_url": "http://arxiv.org/abs/2507.20442",
+     "pdf_url": "https://arxiv.org/pdf/2507.20442",
+     "is_oa": true,
+     "source": {
+      "display_name": "arXiv (Cornell University)"
+     }
+    },
+    {
+     "landing_page_url": "https://doi.org/10.48550/arxiv.2507.20442",
+     "pdf_url": null,
+     "is_oa": true,
+     "source": {
+      "display_name": "arXiv (Cornell University)"
+     }
+    }
+   ]
+  }
+ ]
+}

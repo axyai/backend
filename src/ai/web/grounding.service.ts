@@ -2,8 +2,11 @@
  * Grounded answers in the ordinary chat: when the person turns Search on (Papers, Web, or both), the server searches before the model is asked, with a search made from the question's own words (passages.ts, no extra model call), reads the top few results (index papers by their abstracts, web pages through the page reader), screens each passage for text addressed to an AI (untrusted.ts), and hands them to the chat as sources labelled after the chat's own PDF passages. It installs itself on the chat service (AiChatService.ground), so the chat route needs no other change; without this module the chat answers as before.
  */
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
+import { PapersService } from '../../modules/papers/papers.service';
+import type { Paper } from '../../modules/papers/paper.types';
 import { WebSearchService } from './web-search.service';
 import { OWN_KEY_WEB_SEARCHES_PER_DAY } from '../../common/plan-limits.service';
+import { PageReader, corpusTransport } from './page-reader';
 import { WebSearchError, type WebResult } from './web-search.types';
 import { bestPassage, queryOf } from './passages';
 import { screenText } from './untrusted';
@@ -87,7 +90,7 @@ export function httpsAddress(
 }
 
 /** A paper from the indexes as a found source, read from its abstract. */
-export function paperSource(paper: any, label = ''): FoundSource | null {
+export function paperSource(paper: Paper, label = ''): FoundSource | null {
   const abstract = cleanAbstract(paper.abstract);
   const url =
     httpsAddress(paper.url, paper.doi) ??
@@ -120,7 +123,7 @@ export function paperSource(paper: any, label = ''): FoundSource | null {
   };
 }
 
-export function paperFields(paper: any): FoundPaper {
+export function paperFields(paper: Paper): FoundPaper {
   return {
     id: paper.id,
     doi: paper.doi,
@@ -139,9 +142,9 @@ export class GroundingService implements OnModuleInit {
 
   constructor(
     private readonly chat: any,
-    private readonly papers: any,
+    private readonly papers: PapersService,
     private readonly web: WebSearchService,
-    private readonly reader: any,
+    private readonly reader: PageReader,
   ) {}
 
   onModuleInit() {
@@ -150,7 +153,7 @@ export class GroundingService implements OnModuleInit {
     this.chat.bracketSearch = bracketMode;
     // With the development source, its corpus addresses are answered from memory; every other address still goes through the guarded fetch.
     if (this.web.development)
-      {}
+      this.reader.transport = corpusTransport(this.reader.transport);
   }
 
   /** Searches and reads for one question. Never throws: what failed becomes a notice, and the answer goes ahead with what was found. */

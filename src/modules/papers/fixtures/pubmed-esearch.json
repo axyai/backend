@@ -1,0 +1,35 @@
+{
+ "header": {
+  "type": "esearch",
+  "version": "0.3"
+ },
+ "esearchresult": {
+  "count": "31",
+  "retmax": "3",
+  "retstart": "0",
+  "idlist": [
+   "41172207",
+   "28585922",
+   "33988411"
+  ],
+  "translationset": [
+   {
+    "from": "Hawking",
+    "to": "\"hawks\"[MeSH Terms] OR \"hawks\"[All Fields] OR \"hawking\"[All Fields]"
+   },
+   {
+    "from": "radiation",
+    "to": "\"radiate\"[All Fields] OR \"radiated\"[All Fields] OR \"radiates\"[All Fields] OR \"radiating\"[All Fields] OR \"radiation\"[MeSH Terms] OR \"radiation\"[All Fields] OR \"electromagnetic radiation\"[MeSH Terms] OR (\"electromagnetic\"[All Fields] AND \"radiation\"[All Fields]) OR \"electromagnetic radiation\"[All Fields] OR \"radiations\"[All Fields] OR \"radiation's\"[All Fields] OR \"radiator\"[All Fields] OR \"radiators\"[All Fields]"
+   },
+   {
+    "from": "black",
+    "to": "\"black or african american\"[MeSH Terms] OR (\"black\"[All Fields] AND \"or\"[All Fields] AND \"african\"[All Fields] AND \"american\"[All Fields]) OR \"black or african american\"[All Fields] OR \"blacks\"[All Fields] OR \"black people\"[MeSH Terms] OR (\"black\"[All Fields] AND \"people\"[All Fields]) OR \"black people\"[All Fields] OR \"black\"[All Fields] OR \"blackness\"[All Fields]"
+   },
+   {
+    "from": "evaporation",
+    "to": "\"evaporable\"[All Fields] OR \"evaporate\"[All Fields] OR \"evaporated\"[All Fields] OR \"evaporates\"[All Fields] OR \"evaporating\"[All Fields] OR \"evaporation\"[All Fields] OR \"evaporations\"[All Fields] OR \"evaporative\"[All Fields] OR \"evaporatively\"[All Fields] OR \"evaporator\"[All Fields] OR \"evaporators\"[All Fields]"
+   }
+  ],
+  "querytranslation": "(\"hawks\"[MeSH Terms] OR \"hawks\"[All Fields] OR \"hawking\"[All Fields]) AND (\"radiate\"[All Fields] OR \"radiated\"[All Fields] OR \"radiates\"[All Fields] OR \"radiating\"[All Fields] OR \"radiation\"[MeSH Terms] OR \"radiation\"[All Fields] OR \"electromagnetic radiation\"[MeSH Terms] OR (\"electromagnetic\"[All Fields] AND \"radiation\"[All Fields]) OR \"electromagnetic radiation\"[All Fields] OR \"radiations\"[All Fields] OR \"radiation s\"[All Fields] OR \"radiator\"[All Fields] OR \"radiators\"[All Fields]) AND (\"black or african american\"[MeSH Terms] OR (\"black\"[All Fields] AND \"or\"[All Fields] AND \"african\"[All Fields] AND \"american\"[All Fields]) OR \"black or african american\"[All Fields] OR \"blacks\"[All Fields] OR \"black people\"[MeSH Terms] OR (\"black\"[All Fields] AND \"people\"[All Fields]) OR \"black people\"[All Fields] OR \"black\"[All Fields] OR \"blackness\"[All Fields]) AND \"hole\"[All Fields] AND (\"evaporable\"[All Fields] OR \"evaporate\"[All Fields] OR \"evaporated\"[All Fields] OR \"evaporates\"[All Fields] OR \"evaporating\"[All Fields] OR \"evaporation\"[All Fields] OR \"evaporations\"[All Fields] OR \"evaporative\"[All Fields] OR \"evaporatively\"[All Fields] OR \"evaporator\"[All Fields] OR \"evaporators\"[All Fields])"
+ }
+}

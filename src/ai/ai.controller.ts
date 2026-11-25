@@ -17,6 +17,7 @@ import { Throttle } from '@nestjs/throttler';
 import { Response } from 'express';
 import { AIService, resolveOpenRouterModel } from './ai.service';
 import { AIChatDto } from './dto/ai-chat.dto';
+import { PDFService } from '../modules/pdf/pdf.service';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { PrismaService } from '../prisma/prisma.service';
 import { assertChatAccess } from '../common/access/chat-access';
@@ -51,7 +52,7 @@ export class AIController {
 
   constructor(
     private readonly aiService: AIService,
-    private readonly pdfService: any,
+    private readonly pdfService: PDFService,
     private readonly prisma: PrismaService,
     @Optional() plans?: PlanLimitsService,
     @Optional() platform?: PlatformAiService,

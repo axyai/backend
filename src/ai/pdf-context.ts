@@ -2,9 +2,10 @@
  * The text of a chat's papers, put in front of the model whole, for the old `POST /ai/chat` route only: up to three of the chat's active PDFs, each read from its cached text in the database, else its page-by-page OCR file in storage, else a live extraction as a last resort. The streamed chat no longer uses this: it offers retrieved passages as [Source n] (retrieval.ts, retrieval-store.ts, and sources.ts).
  */
 import type { Logger } from '@nestjs/common';
+import type { PDFService } from '../modules/pdf/pdf.service';
 
 export type PdfReader = Pick<
-  any,
+  PDFService,
   'getPDFsForChat' | 'getParsedMarkdown' | 'extractPDFText'
 >;
 

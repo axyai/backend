@@ -3,10 +3,12 @@
  */
 import { Module } from '@nestjs/common';
 import { WebModule } from '../web/web.module';
+import { PapersModule } from '../../modules/papers/papers.module';
+import { LibraryModule } from '../../modules/library/library.module';
 import { ResearchController } from './research.controller';
 
 @Module({
-  imports: [ WebModule,],
+  imports: [ WebModule, PapersModule, LibraryModule],
   controllers: [ResearchController],
   providers: [],
 })

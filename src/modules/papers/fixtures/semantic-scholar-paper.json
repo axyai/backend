@@ -1,0 +1,30 @@
+{
+ "paperId": "febffb5659949cbef662a66152341adfdb607a20",
+ "externalIds": {
+  "ArXiv": "1812.10376",
+  "MAG": "2905834977",
+  "DOI": "10.4171/jems/1141",
+  "CorpusId": 119304235
+ },
+ "title": "Extreme gaps between eigenvalues of Wigner matrices",
+ "venue": "Journal of the European Mathematical Society (Print)",
+ "year": 2018,
+ "citationCount": 77,
+ "isOpenAccess": true,
+ "openAccessPdf": {
+  "url": "https://doi.org/10.4171/jems/1141",
+  "status": "GOLD",
+  "license": "CCBY",
+  "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1812.10376, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+ },
+ "journal": {
+  "name": "Journal of the European Mathematical Society"
+ },
+ "authors": [
+  {
+   "authorId": "13093873",
+   "name": "P. Bourgade"
+  }
+ ],
+ "abstract": "This paper proves universality of the distribution of the smallest and largest gaps between eigenvalues of generalized Wigner matrices, under some smoothness assumption for the density of the entries. \nThe proof relies on the Erd{\\H o}s-Schlein-Yau dynamic approach. We exhibit a new observable that satisfies a stochastic advection equation and reduces local relaxation of the Dyson Brownian motion to a maximum principle. This observable also provides a simple and unified proof of universality in the bulk and at the edge, which is quantitative. To illustrate this, we give the first explicit rate of convergence to the Tracy-Widom distribution for generalized Wigner matrices."
+}

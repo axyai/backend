@@ -1,0 +1,213 @@
+{
+ "header": {
+  "type": "esummary",
+  "version": "0.3"
+ },
+ "result": {
+  "uids": [
+   "41172207",
+   "28585922",
+   "33988411"
+  ],
+  "41172207": {
+   "uid": "41172207",
+   "pubdate": "2025 Oct 17",
+   "epubdate": "",
+   "source": "Phys Rev Lett",
+   "authors": [
+    {
+     "name": "Belfaqih IH",
+     "authtype": "Author",
+     "clusterid": ""
+    },
+    {
+     "name": "Bojowald M",
+     "authtype": "Author",
+     "clusterid": ""
+    },
+    {
+     "name": "Brahma S",
+     "authtype": "Author",
+     "clusterid": ""
+    },
+    {
+     "name": "Duque EI",
+     "authtype": "Author",
+     "clusterid": ""
+    }
+   ],
+   "lastauthor": "Duque EI",
+   "title": "Hawking Evaporation and the Fate of Black Holes in Loop Quantum Gravity.",
+   "sorttitle": "hawking evaporation and the fate of black holes in loop quantum gravity",
+   "volume": "135",
+   "issue": "16",
+   "pages": "161501",
+   "issn": "0031-9007",
+   "essn": "1079-7114",
+   "pubtype": [
+    "Journal Article"
+   ],
+   "recordstatus": "PubMed",
+   "pubstatus": "4",
+   "articleids": [
+    {
+     "idtype": "pubmed",
+     "idtypen": 1,
+     "value": "41172207"
+    },
+    {
+     "idtype": "doi",
+     "idtypen": 3,
+     "value": "10.1103/t6q4-4l77"
+    }
+   ],
+   "fulljournalname": "Physical review letters",
+   "elocationid": "doi: 10.1103/t6q4-4l77",
+   "doctype": "citation",
+   "booktitle": "",
+   "medium": "",
+   "edition": "",
+   "publisherlocation": "",
+   "publishername": "",
+   "srcdate": "",
+   "reportnumber": "",
+   "availablefromurl": "",
+   "locationlabel": "",
+   "docdate": "",
+   "bookname": "",
+   "chapter": "",
+   "sortpubdate": "2025/10/17 00:00",
+   "sortfirstauthor": "Belfaqih IH",
+   "vernaculartitle": ""
+  },
+  "28585922": {
+   "uid": "28585922",
+   "pubdate": "2017 Sep",
+   "epubdate": "2017 Jun 6",
+   "source": "Rep Prog Phys",
+   "authors": [
+    {
+     "name": "Unruh WG",
+     "authtype": "Author",
+     "clusterid": ""
+    },
+    {
+     "name": "Wald RM",
+     "authtype": "Author",
+     "clusterid": ""
+    }
+   ],
+   "lastauthor": "Wald RM",
+   "title": "Information loss.",
+   "sorttitle": "information loss",
+   "volume": "80",
+   "issue": "9",
+   "pages": "092002",
+   "issn": "0034-4885",
+   "essn": "1361-6633",
+   "pubtype": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ],
+   "recordstatus": "PubMed",
+   "pubstatus": "256",
+   "articleids": [
+    {
+     "idtype": "pubmed",
+     "idtypen": 1,
+     "value": "28585922"
+    },
+    {
+     "idtype": "doi",
+     "idtypen": 3,
+     "value": "10.1088/1361-6633/aa778e"
+    }
+   ],
+   "fulljournalname": "Reports on progress in physics. Physical Society (Great Britain)",
+   "elocationid": "doi: 10.1088/1361-6633/aa778e",
+   "doctype": "citation",
+   "booktitle": "",
+   "medium": "",
+   "edition": "",
+   "publisherlocation": "",
+   "publishername": "",
+   "srcdate": "",
+   "reportnumber": "",
+   "availablefromurl": "",
+   "locationlabel": "",
+   "docdate": "",
+   "bookname": "",
+   "chapter": "",
+   "sortpubdate": "2017/09/01 00:00",
+   "sortfirstauthor": "Unruh WG",
+   "vernaculartitle": ""
+  },
+  "33988411": {
+   "uid": "33988411",
+   "pubdate": "2021 Apr 30",
+   "epubdate": "",
+   "source": "Phys Rev Lett",
+   "authors": [
+    {
+     "name": "Coogan A",
+     "authtype": "Author",
+     "clusterid": ""
+    },
+    {
+     "name": "Morrison L",
+     "authtype": "Author",
+     "clusterid": ""
+    },
+    {
+     "name": "Profumo S",
+     "authtype": "Author",
+     "clusterid": ""
+    }
+   ],
+   "lastauthor": "Profumo S",
+   "title": "Direct Detection of Hawking Radiation from Asteroid-Mass Primordial Black Holes.",
+   "sorttitle": "direct detection of hawking radiation from asteroid mass primordial black holes",
+   "volume": "126",
+   "issue": "17",
+   "pages": "171101",
+   "issn": "0031-9007",
+   "essn": "1079-7114",
+   "pubtype": [
+    "Journal Article"
+   ],
+   "recordstatus": "PubMed",
+   "pubstatus": "4",
+   "articleids": [
+    {
+     "idtype": "pubmed",
+     "idtypen": 1,
+     "value": "33988411"
+    },
+    {
+     "idtype": "doi",
+     "idtypen": 3,
+     "value": "10.1103/PhysRevLett.126.171101"
+    }
+   ],
+   "fulljournalname": "Physical review letters",
+   "elocationid": "doi: 10.1103/PhysRevLett.126.171101",
+   "doctype": "citation",
+   "booktitle": "",
+   "medium": "",
+   "edition": "",
+   "publisherlocation": "",
+   "publishername": "",
+   "srcdate": "",
+   "reportnumber": "",
+   "availablefromurl": "",
+   "locationlabel": "",
+   "docdate": "",
+   "bookname": "",
+   "chapter": "",
+   "sortpubdate": "2021/04/30 00:00",
+   "sortfirstauthor": "Coogan A",
+   "vernaculartitle": ""
+  }
+ }
+}

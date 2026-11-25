@@ -1,0 +1,67 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/vZJtqyBdP6xLDNU49IvlIp3T7FA</id>
+  <title>arXiv Query: search_query=all:eigenvalue AND all:gaps AND all:Wigner AND all:matrices&amp;id_list=&amp;start=0&amp;max_results=3</title>
+  <updated>2026-11-12T04:07:16Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=all:eigenvalue+AND+(all:gaps+AND+(all:Wigner+AND+all:matrices))&amp;start=0&amp;max_results=3&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>3</opensearch:itemsPerPage>
+  <opensearch:totalResults>12</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/1812.10376v3</id>
+    <title>Extreme gaps between eigenvalues of Wigner matrices</title>
+    <updated>2020-07-02T10:16:29Z</updated>
+    <link href="https://arxiv.org/abs/1812.10376v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1812.10376v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>This paper proves universality of the distribution of the smallest and largest gaps between eigenvalues of generalized Wigner matrices, under some smoothness assumption for the density of the entries.
+  The proof relies on the Erd{\H o}s-Schlein-Yau dynamic approach. We exhibit a new observable that satisfies a stochastic advection equation and reduces local relaxation of the Dyson Brownian motion to a maximum principle. This observable also provides a simple and unified proof of universality in the bulk and at the edge, which is quantitative. To illustrate this, we give the first explicit rate of convergence to the Tracy-Widom distribution for generalized Wigner matrices.</summary>
+    <category term="math.PR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2018-12-26T17:00:40Z</published>
+    <arxiv:comment>Final version, to appear in JEMS</arxiv:comment>
+    <arxiv:primary_category term="math.PR"/>
+    <author>
+      <name>Paul Bourgade</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2507.20442v2</id>
+    <title>Quantitative gap universality for Wigner matrices</title>
+    <updated>2025-09-23T15:18:47Z</updated>
+    <link href="https://arxiv.org/abs/2507.20442v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2507.20442v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We obtain the explicit rate of convergence $N^{-1/2 + ε}$ for the gaps of generalized Wigner matrices in the bulk of the spectrum, for distributions of matrix entries possibly atomic and supported on enough points. The proof proceeds by a Green function comparison, coupled with the relaxation estimate from [5]. In particular, we extend the 4 moment matching method [33] to arbitrary moments, allowing to compare resolvents down to the submicroscopic scale $N^{-3/2 + ε}$. This method also gives universality of the smallest gaps between eigenvalues for the Hermitian symmetry class, providing a universal, optimal separation of eigenvalues for discrete random matrices with entries supported on $Ω(1)$ points.</summary>
+    <category term="math.PR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-07-28T00:08:22Z</published>
+    <arxiv:primary_category term="math.PR"/>
+    <author>
+      <name>Albert Zhang</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2106.10200v2</id>
+    <title>Quenched universality for deformed Wigner matrices</title>
+    <updated>2024-04-17T08:57:59Z</updated>
+    <link href="https://arxiv.org/abs/2106.10200v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2106.10200v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Following E. Wigner's original vision, we prove that sampling the eigenvalue gaps within the bulk spectrum of a fixed (deformed) Wigner matrix $H$ yields the celebrated Wigner-Dyson-Mehta universal statistics with high probability. Similarly, we prove universality for a monoparametric family of deformed Wigner matrices $H+xA$ with a deterministic Hermitian matrix $A$ and a fixed Wigner matrix $H$, just using the randomness of a single scalar real random variable $x$. Both results constitute quenched versions of bulk universality that has so far only been proven in annealed sense with respect to the probability space of the matrix ensemble.</summary>
+    <category term="math-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math.PR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-06-18T16:09:31Z</published>
+    <arxiv:comment>Clarified the assumptions of Propositions 3.3 and 4.1</arxiv:comment>
+    <arxiv:primary_category term="math-ph"/>
+    <arxiv:journal_ref>Probab. Theory Relat. Fields 185, 1183-1218 (2023)</arxiv:journal_ref>
+    <author>
+      <name>Giorgio Cipolloni</name>
+    </author>
+    <author>
+      <name>László Erdős</name>
+    </author>
+    <author>
+      <name>Dominik Schröder</name>
+    </author>
+    <arxiv:doi>10.1007/s00440-022-01156-7</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1007/s00440-022-01156-7" title="doi"/>
+  </entry>
+</feed>

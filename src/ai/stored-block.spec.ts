@@ -6,6 +6,9 @@ import {
   storedForModel,
   withGrounding,
 } from './web/grounding-format';
+import { looksLikeRis } from '../modules/library/ris';
+import { bibtexNames } from '../modules/library/names';
+import { mathParts, texToUnicode } from '../modules/library/tex';
 import { checkSupport } from './fusion/fusion-format';
 
 describe('the blocks stored with a reply', () => {
@@ -54,11 +57,26 @@ describe('an imported file of nothing but blank lines or spaces', () => {
     for (const unit of ['\n', '\r\n', ' \n', '\n\n ', ' ', '\t'])
       for (const size of [200_000, 2_000_000]) {
         const flood = unit.repeat(size / unit.length);
+        expect(looksLikeRis(`${flood}x`)).toBe(false);
+        expect(looksLikeRis(`${flood}TY  - JOUR`)).toBe(true);
+        expect(
+          bibtexNames(`Noether, Emmy${flood}and${flood}Gauss, C. F.`),
+        ).toEqual(['Emmy Noether', 'C. F. Gauss']);
       }
     expect(Date.now() - started).toBeLessThan(4_000);
   });
 
   it('still reads RIS and names as before', () => {
+    expect(looksLikeRis('\n\n  TY  - JOUR\nAU  - A')).toBe(true);
+    expect(looksLikeRis('@article{a, title={TY - x}}\nTY  - JOUR')).toBe(false);
+    expect(looksLikeRis('PTY  - JOUR')).toBe(false);
+    expect(
+      bibtexNames('Emmy Noether and {Barnes and Noble} AND Gauss, C. F.'),
+    ).toEqual(['Emmy Noether', 'Barnes and Noble', 'C. F. Gauss']);
+    expect(bibtexNames('Anderson, Philip and Band, Y.')).toEqual([
+      'Philip Anderson',
+      'Y. Band',
+    ]);
   });
 });
 
@@ -77,11 +95,28 @@ describe('mathematics in an imported field', () => {
       let value = '';
       for (let i = 0; i < length; i += 1)
         value += alphabet[next() % alphabet.length];
+      expect(mathParts(value)).toEqual(value.split(BEFORE));
     }
+    for (const value of [
+      '',
+      'no math',
+      'a $x$ b $$y$$ c \\(z\\) d \\[w\\] e',
+      '$$ $ $$',
+      '$$$',
+      '\\(\\(\\)\\)',
+      '\\) \\( \\] \\[',
+    ])
+      expect(mathParts(value)).toEqual(value.split(BEFORE));
+    expect(texToUnicode('Energy \\(E = mc^2\\) and {\\"o}')).toBe(
+      'Energy $E = mc^2$ and ö',
+    );
   });
 
   it('takes no longer on a field of opening marks that never close', () => {
     const started = Date.now();
+    for (const unit of ['\\(', '\\[', '$$a', '\\)\\(', '$'])
+      texToUnicode(unit.repeat(2_000_000 / unit.length));
+    texToUnicode(`\\)${'\\('.repeat(1_000_000)}`);
     expect(Date.now() - started).toBeLessThan(8_000);
   });
 });

@@ -7,6 +7,7 @@ import { PlanLimitException } from '../common/plan-limits.service';
 import type { Response } from 'express';
 import { AIController } from './ai.controller';
 import { resolveOpenRouterModel, type AIService } from './ai.service';
+import type { PDFService } from '../modules/pdf/pdf.service';
 import { AIChatDto } from './dto/ai-chat.dto';
 import {
   ids,
@@ -53,7 +54,7 @@ describe('POST /ai/chat', () => {
     getPDFsForChat = jest.fn().mockResolvedValue([]);
     controller = new AIController(
       { streamChat } as unknown as AIService,
-      { getPDFsForChat } as unknown as any,
+      { getPDFsForChat } as unknown as PDFService,
       w.prisma,
     );
   });
@@ -122,7 +123,7 @@ describe('POST /ai/chat', () => {
       try {
         await new AIController(
           { streamChat: stream } as unknown as AIService,
-          { getPDFsForChat } as unknown as any,
+          { getPDFsForChat } as unknown as PDFService,
           w.prisma,
         ).chat(userId, body, out);
       } catch (error) {
