@@ -7,6 +7,8 @@ import {
 import { PlanLimitsService } from '../common/plan-limits.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { InviteChatParticipantDto } from './dto/invite-chat-participant.dto';
+import { CollaborationInviteService } from '../modules/collaboration/collaboration-invite.service';
+import { LiveEvents } from '../yjs/live-events.service';
 import {
   assertChatAccess,
   chatAccessAllows,
@@ -20,8 +22,8 @@ const PARTICIPANT_NOT_FOUND =
 export class ChatParticipantsService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly inviteService: any,
-    private readonly live: any,
+    private readonly inviteService: CollaborationInviteService,
+    private readonly live: LiveEvents,
     @Optional() plans?: PlanLimitsService,
     /** Tells people they were added to a chat or removed from it (notifications/). */
     @Optional() private readonly notify?: any,

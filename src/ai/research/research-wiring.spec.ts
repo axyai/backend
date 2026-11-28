@@ -5,6 +5,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { EmailModule } from '../../common/email/email.module';
 import { AuditModule } from '../../audit/audit.module';
 import { UsageModule } from '../../usage/usage.module';
+import { YjsModule } from '../../yjs/yjs.module';
 import { fakePrisma } from '../../common/access/fake-prisma.testing-spec';
 import { ResearchModule } from './research.module';
 import { GroundingService } from '../web/grounding.service';
@@ -33,6 +34,7 @@ describe('the web and research modules', () => {
         EmailModule,
         AuditModule,
         UsageModule,
+        YjsModule,
         ResearchModule,
       ],
     })

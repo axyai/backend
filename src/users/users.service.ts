@@ -8,6 +8,8 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma } from '../../generated/prisma/client';
+import { TwoFactorService } from '../auth/two-factor.service';
+import { LiveEvents } from '../yjs/live-events.service';
 import { UpdateUserPreferencesDto } from './dto/update-user.dto';
 
 /** The profile fields a person may change about themself. */
@@ -50,9 +52,9 @@ export interface PublicUser {
 export class UsersService {
   constructor(
     private prisma: PrismaService,
-    private twoFactorService: any,
+    private twoFactorService: TwoFactorService,
     /** Ends the live connections of a session that is ended (yjs/live-events.service.ts). */
-    @Optional() private readonly live?: any,
+    @Optional() private readonly live?: LiveEvents,
     /** Removes from the bucket what the account stored, once its rows are gone (trash/storage-cleanup.service.ts). */
     @Optional() private readonly cleanup?: any,
     /** Security notices (two-factor changes, sessions ended), always on (notifications/). */

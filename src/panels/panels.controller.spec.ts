@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
+import { PanelsController } from './panels.controller';
 import { PanelsService } from './panels.service';
 import { CreatePanelDto } from './dto/create-panel.dto';
 import { UpdatePanelContentDto } from './dto/update-panel-content.dto';
@@ -11,6 +12,7 @@ import { UpdatePanelDto } from './dto/update-panel.dto';
 import { VersionDiffQuery } from './dto/panel-queries';
 import { checkContent, MAX_CONTENT_BYTES, panelText } from './panel-content';
 import { saveTarget, versionsToPrune, VERSION_PAUSE_MS } from './version-rule';
+import type { StorageService } from '../modules/storage/storage.service';
 import {
   firstArg,
   ids,
@@ -30,7 +32,7 @@ const note = (text: string) => ({
 
 describe('panels', () => {
   let mocks: ReturnType<typeof world>['mocks'];
-  let controller: any;
+  let controller: PanelsController;
   let service: PanelsService;
   let storage: { generatePresignedViewUrl: jest.Mock };
 
@@ -41,6 +43,11 @@ describe('panels', () => {
     storage = {
       generatePresignedViewUrl: jest.fn().mockResolvedValue('https://signed'),
     };
+    controller = new PanelsController(
+      service,
+      w.prisma,
+      storage as unknown as StorageService,
+    );
   });
 
   it('creates a panel only in a chat the caller can write in, as the caller', async () => {

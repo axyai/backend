@@ -9,11 +9,13 @@ import { CreateChatDto } from './dto/create-chat.dto';
 import { UpdateChatDto } from './dto/update-chat.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { PANEL_REFERENCES_INCLUDE } from '../ai/panel-context';
+import { WorkspaceQuotaService } from '../modules/collaboration/workspace-quota.service';
 import { assertChatAccess, CHAT_NOT_FOUND } from '../common/access/chat-access';
 import { assertProjectAccess } from '../common/access/project-access';
 import { LIVE_CHAT, LIVE_MESSAGE, LIVE_PANEL, LIVE_PDF, LIVE_RECORDING } from '../common/access/trash';
 import { createOpenAI } from '@ai-sdk/openai';
 import { generateText } from 'ai';
+import { LiveEvents } from '../yjs/live-events.service';
 import { AiUsageService } from '../ai/ai-usage.service';
 
 const openrouter = createOpenAI({
@@ -49,9 +51,9 @@ export class ChatsService {
 
   constructor(
     private prisma: PrismaService,
-    private readonly quotaService: any,
+    private readonly quotaService: WorkspaceQuotaService,
     /** Tells everyone in the chat about a rename, a move, or a deletion (yjs/live-events.service.ts). */
-    @Optional() private readonly live?: any,
+    @Optional() private readonly live?: LiveEvents,
   ) {}
 
   /** Creates a chat owned by `userId`. Putting it in a project needs the right to change that project. */

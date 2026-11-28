@@ -1,3 +1,8 @@
+/**
+ * A fusion as everyone else in the chat sees it through the live connection (yjs/live-events.service.ts), beside the reply's own `reply.*` events: `reply.fusion` when the drafts start (who drafts, who writes the answer), `reply.draft` with each lane's text and the offset it starts at, sent every REPLY_TEXT_EVERY_MS, `reply.draft_end` when a draft finishes or fails, and `reply.fusing` when the final model starts (or a single draft is the answer). Each carries the question's id, so a page that has not seen the reply start yet can still place it. The asker's own connection is left out (`except`): it reads the same events from its stream.
+ */
+import type { LiveEvents } from '../../yjs/live-events.service';
+import { REPLY_TEXT_EVERY_MS } from '../../yjs/live-limits';
 
 export interface FusionRelay {
   event(event: { type: string } & Record<string, unknown>): void;
@@ -5,7 +10,7 @@ export interface FusionRelay {
 }
 
 export function fusionRelay(
-  live: any,
+  live: LiveEvents,
   chatId: string,
   except: string | null,
 ): FusionRelay {
@@ -53,6 +58,7 @@ export function fusionRelay(
           const lane = lanes.get(label) ?? { text: '', sent: 0 };
           lane.text += typeof event.delta === 'string' ? event.delta : '';
           lanes.set(label, lane);
+          timer ??= setTimeout(flush, REPLY_TEXT_EVERY_MS);
           return;
         }
         case 'draft_end':

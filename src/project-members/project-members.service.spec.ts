@@ -8,6 +8,8 @@ import {
 import { ProjectMembersService } from './project-members.service';
 import { ProjectMembersController } from './project-members.controller';
 import { ChatParticipantsController } from '../chat-participants/chat-participants.controller';
+import type { CollaborationInviteService } from '../modules/collaboration/collaboration-invite.service';
+import type { LiveEvents } from '../yjs/live-events.service';
 import type { PlanLimitsService } from '../common/plan-limits.service';
 import { UpdateProjectMemberDto } from './dto/update-project-member.dto';
 import { InviteProjectMemberDto } from './dto/invite-project-member.dto';
@@ -40,8 +42,8 @@ describe('project members', () => {
     };
     service = new ProjectMembersService(
       w.prisma,
-      invites as unknown as any,
-      { chat: jest.fn(), recheck: jest.fn() } as unknown as any,
+      invites as unknown as CollaborationInviteService,
+      { chat: jest.fn(), recheck: jest.fn() } as unknown as LiveEvents,
       // The plan check is tested in common/plan-limits.spec.ts; here every owner's plan allows members.
       { assertEntitled: jest.fn() } as unknown as PlanLimitsService,
     );

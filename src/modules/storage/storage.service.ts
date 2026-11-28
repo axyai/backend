@@ -25,6 +25,10 @@ import {
   GeneratePresignedUrlDto,
   PresignedUrlResponseDto,
 } from './dto/presigned-url.dto';
+import {
+  WorkspaceQuotaService,
+  WorkspaceQuotaResult,
+} from '../collaboration/workspace-quota.service';
 
 @Injectable()
 export class StorageService {
@@ -36,7 +40,7 @@ export class StorageService {
 
   constructor(
     private configService: ConfigService,
-    private readonly quotaService: any,
+    private readonly quotaService: WorkspaceQuotaService,
   ) {
     this.s3Client = createS3Client(configService);
     if (!this.s3Client) {
@@ -72,7 +76,7 @@ export class StorageService {
     isProfilePicture: boolean = false,
   ): Promise<PresignedUrlResponseDto> {
     const client = this.requireClient();
-    const quotas: any[] = [];
+    const quotas: WorkspaceQuotaResult[] = [];
 
     if (!isProfilePicture) {
       quotas.push(
@@ -140,8 +144,8 @@ export class StorageService {
     userId: string,
     where: { chatId?: string; projectId?: string },
     bytes: number,
-  ): Promise<any[]> {
-    const quotas: any[] = [];
+  ): Promise<WorkspaceQuotaResult[]> {
+    const quotas: WorkspaceQuotaResult[] = [];
     if (where.chatId)
       quotas.push(await this.quotaService.ensureChatQuota(where.chatId, bytes));
     if (where.projectId)

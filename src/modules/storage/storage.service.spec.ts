@@ -1,5 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { StorageService } from './storage.service';
+import type { WorkspaceQuotaService } from '../collaboration/workspace-quota.service';
 
 /** A storage service with made-up credentials: signing happens locally, and nothing here sends a request. */
 function signer() {
@@ -11,7 +12,7 @@ function signer() {
       BUCKET_NAME: 'test',
       BUCKET_ENV: 'test',
     }),
-    {} as any,
+    {} as WorkspaceQuotaService,
   );
 }
 

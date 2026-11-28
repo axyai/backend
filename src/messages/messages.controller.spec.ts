@@ -9,6 +9,7 @@ import {
 } from './dto/create-message.dto';
 import { UpdateMessageDto } from './dto/update-message.dto';
 import { ListMessagesQuery } from './dto/list-messages.query';
+import type { LiveEvents } from '../yjs/live-events.service';
 import {
   firstArg,
   ids,
@@ -246,7 +247,7 @@ describe('deleting a message', () => {
       ) =>
         events.push({ type: event.type, ids: event.messages.map((m) => m.id) }),
       message: () => Promise.resolve(),
-    } as unknown as any);
+    } as unknown as LiveEvents);
   });
 
   it('keeps the row and takes it out of every list', async () => {

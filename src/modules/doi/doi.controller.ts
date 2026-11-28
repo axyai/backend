@@ -12,13 +12,14 @@ import { FetchDoiDto } from './dto/fetch-doi.dto';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
 import { PrismaService } from '../../prisma/prisma.service';
 import { assertChatAccess } from '../../common/access/chat-access';
+import { LiveEvents } from '../../yjs/live-events.service';
 
 @Controller('doi')
 export class DoiController {
   constructor(
     private readonly doiService: DoiService,
     private readonly prisma: PrismaService,
-    @Optional() private readonly live?: any,
+    @Optional() private readonly live?: LiveEvents,
   ) {}
 
   /** Downloads an open-access paper and adds it to a chat the person may write in. */

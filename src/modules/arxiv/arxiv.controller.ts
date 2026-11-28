@@ -14,13 +14,14 @@ import { FetchArxivDto, SearchArxivDto } from './dto/fetch-arxiv.dto';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
 import { PrismaService } from '../../prisma/prisma.service';
 import { assertChatAccess } from '../../common/access/chat-access';
+import { LiveEvents } from '../../yjs/live-events.service';
 
 @Controller('arxiv')
 export class ArxivController {
   constructor(
     private readonly arxivService: ArxivService,
     private readonly prisma: PrismaService,
-    @Optional() private readonly live?: any,
+    @Optional() private readonly live?: LiveEvents,
   ) {}
 
   /** Downloads a paper and adds it to a chat the person may write in. */

@@ -21,6 +21,8 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { PrismaService } from '../prisma/prisma.service';
 import { assertChatAccess } from '../common/access/chat-access';
 import { StreamMessageDto } from './dto/ai-layer.dto';
+import { LiveEvents } from '../yjs/live-events.service';
+import { LiveDocsService } from '../yjs/live-docs.service';
 import {
   FusionService,
   type FusionEvent,
@@ -41,9 +43,9 @@ export class AiChatController {
     private readonly chat: any,
     private readonly prisma: PrismaService,
     /** Everyone else in the chat sees the question and the reply as it is written (yjs/live-events.service.ts). */
-    @Optional() private readonly live?: any,
+    @Optional() private readonly live?: LiveEvents,
     /** Notes edited together, saved before a question that carries them is read. */
-    @Optional() private readonly liveDocs?: any,
+    @Optional() private readonly liveDocs?: LiveDocsService,
     /** Several models at once, then one fused answer, when the body asks for it (fusion/fusion.service.ts). */
     @Optional() private readonly fusion?: FusionService,
   ) {}

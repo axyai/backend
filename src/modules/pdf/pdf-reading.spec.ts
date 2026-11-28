@@ -7,6 +7,7 @@ import { PDFService } from './pdf.service';
 import { PdfReadingService } from './pdf-reading.service';
 import type { StorageService } from '../storage/storage.service';
 import { CreateHighlightDto } from './dto/create-highlight.dto';
+import type { LiveEvents } from '../../yjs/live-events.service';
 import {
   firstArg,
   ids,
@@ -17,7 +18,7 @@ import {
 const fixture = (name: string) =>
   readFileSync(join(__dirname, 'fixtures', name));
 
-function setup(file = 'two-pages.pdf', live?: any) {
+function setup(file = 'two-pages.pdf', live?: LiveEvents) {
   const w = world();
   const storage = {
     downloadFile: jest.fn().mockResolvedValue(fixture(file)),
@@ -128,7 +129,7 @@ describe('reading a recorded PDF in the background', () => {
 
   it('tells everyone in the chat when the paper is read, or why it could not be', async () => {
     const paper = jest.fn();
-    const ready = setup('two-pages.pdf', { paper } as unknown as any);
+    const ready = setup('two-pages.pdf', { paper } as unknown as LiveEvents);
     ready.reading.schedule(ids.pdf);
     await ready.reading.settled(ids.pdf);
     expect(paper).toHaveBeenCalledWith(ids.chat, ids.pdf, 'ready', null, {
@@ -137,7 +138,7 @@ describe('reading a recorded PDF in the background', () => {
       text_notice: null,
     });
     paper.mockClear();
-    const scan = setup('no-text-layer.pdf', { paper } as unknown as any);
+    const scan = setup('no-text-layer.pdf', { paper } as unknown as LiveEvents);
     scan.reading.schedule(ids.pdf);
     await scan.reading.settled(ids.pdf);
     expect(paper).toHaveBeenCalledWith(

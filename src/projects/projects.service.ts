@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { PrismaService } from '../prisma/prisma.service';
+import { WorkspaceQuotaService } from '../modules/collaboration/workspace-quota.service';
 import { PROJECT_NOT_FOUND } from '../common/access/project-access';
 import { LIVE_CHAT, LIVE_MESSAGE, LIVE_PROJECT } from '../common/access/trash';
 
@@ -9,7 +10,7 @@ import { LIVE_CHAT, LIVE_MESSAGE, LIVE_PROJECT } from '../common/access/trash';
 export class ProjectsService {
   constructor(
     private prisma: PrismaService,
-    private readonly quotaService: any,
+    private readonly quotaService: WorkspaceQuotaService,
   ) {}
 
   async create(userId: string, dto: CreateProjectDto) {

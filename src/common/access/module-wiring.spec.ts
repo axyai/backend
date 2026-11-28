@@ -18,6 +18,8 @@ import { ArxivModule } from '../../modules/arxiv/arxiv.module';
 import { DoiModule } from '../../modules/doi/doi.module';
 import { LibraryModule } from '../../modules/library/library.module';
 import { LibraryService } from '../../modules/library/library.service';
+import { YjsModule } from '../../yjs/yjs.module';
+import { YjsGateway } from '../../yjs/yjs.gateway';
 import { AuditModule } from '../../audit/audit.module';
 import { UsageModule } from '../../usage/usage.module';
 import { fakePrisma } from './fake-prisma.testing-spec';
@@ -65,11 +67,14 @@ describe('module wiring', () => {
         ArxivModule,
         DoiModule,
         LibraryModule,
+        YjsModule,
       ],
     })
       .overrideProvider(PrismaService)
       .useValue(fakePrisma().prisma)
       .compile();
+
+    expect(moduleRef.get(YjsGateway)).toBeInstanceOf(YjsGateway);
     expect(moduleRef.get(LibraryService)).toBeInstanceOf(LibraryService);
   });
 });

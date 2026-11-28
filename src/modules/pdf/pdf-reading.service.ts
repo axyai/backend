@@ -10,6 +10,7 @@ import { chunkPages } from '../../ai/retrieval';
 import { PdfTextError, readPdfText, type PdfDocumentInfo } from './pdf-text';
 import { PlanLimitsService } from '../../common/plan-limits.service';
 import { sizeInWords } from '../../common/plan-limits';
+import { LiveEvents } from '../../yjs/live-events.service';
 import { OpticalReadingService } from './optical-reading.service';
 import { passagesWritten } from '../../ai/embeddings/embedding-queue';
 
@@ -50,7 +51,7 @@ export class PdfReadingService {
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
     @Optional() plans?: PlanLimitsService,
-    @Optional() private readonly live?: any,
+    @Optional() private readonly live?: LiveEvents,
     /** Tells whoever brought the paper in that it was read, or could not be (notifications/). */
     @Optional() private readonly notify?: any,
     /** Reads a PDF that has no text layer from its pictures (optical-reading.service.ts); without it (a test, a script) such a PDF fails as unreadable. */

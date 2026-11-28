@@ -25,6 +25,7 @@ import {
   assertMessageAccess,
   MESSAGE_NOT_FOUND,
 } from '../common/access/chat-access';
+import { LiveEvents } from '../yjs/live-events.service';
 
 @Controller('messages')
 export class MessagesController {
@@ -32,7 +33,7 @@ export class MessagesController {
     private readonly messagesService: MessagesService,
     private readonly prisma: PrismaService,
     /** Tells everyone in the chat about a new, edited, or deleted message. */
-    @Optional() private readonly live?: any,
+    @Optional() private readonly live?: LiveEvents,
   ) {}
 
   @Post()

@@ -21,6 +21,8 @@ import {
   JwtPayload,
   TwoFactorChallenge,
 } from './interfaces/auth.interface';
+import { OtpService } from './otp.service';
+import { TwoFactorService } from './two-factor.service';
 import { AccessPolicyService } from './access-policy.service';
 import { Request } from 'express';
 import { AccountSuspended } from './suspension';
@@ -45,8 +47,8 @@ export class AuthService {
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
-    private otpService: any,
-    private twoFactorService: any,
+    private otpService: OtpService,
+    private twoFactorService: TwoFactorService,
     /** Who may sign up and sign in: a platform setting the root administrator changes in the panel (access-policy.service.ts). */
     private accessPolicy: AccessPolicyService,
     /** Tells the person about a sign-in from a new device (notifications/; always on). */

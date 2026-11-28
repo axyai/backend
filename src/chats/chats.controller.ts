@@ -19,6 +19,7 @@ import { CreateChatMessageDto } from '../messages/dto/create-message.dto';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { PrismaService } from '../prisma/prisma.service';
 import { assertChatAccess } from '../common/access/chat-access';
+import { LiveEvents } from '../yjs/live-events.service';
 
 @Controller('chats')
 export class ChatsController {
@@ -26,7 +27,7 @@ export class ChatsController {
     private readonly chatsService: ChatsService,
     private readonly messagesService: MessagesService,
     private readonly prisma: PrismaService,
-    @Optional() private readonly live?: any,
+    @Optional() private readonly live?: LiveEvents,
     /** Deleting moves the chat to the trash (trash/trash.service.ts). */
     @Optional() trash?: any,
   ) {

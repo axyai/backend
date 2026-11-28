@@ -1,5 +1,7 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { ChatParticipantsService } from './chat-participants.service';
+import type { CollaborationInviteService } from '../modules/collaboration/collaboration-invite.service';
+import type { LiveEvents } from '../yjs/live-events.service';
 import type { PlanLimitsService } from '../common/plan-limits.service';
 import { InviteChatParticipantDto } from './dto/invite-chat-participant.dto';
 import { CreateChatParticipantDto } from './dto/create-chat-participant.dto';
@@ -24,8 +26,8 @@ describe('chat participants', () => {
       {
         createInvite,
         listInvites: jest.fn(),
-      } as unknown as any,
-      { chat: jest.fn(), recheck: jest.fn() } as unknown as any,
+      } as unknown as CollaborationInviteService,
+      { chat: jest.fn(), recheck: jest.fn() } as unknown as LiveEvents,
       // The plan check is tested in common/plan-limits.spec.ts; here every owner's plan allows sharing.
       { assertEntitled: jest.fn() } as unknown as PlanLimitsService,
     );

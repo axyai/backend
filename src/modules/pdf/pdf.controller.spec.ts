@@ -7,6 +7,7 @@ import {
 import { EXTRACTIONS_PER_HOUR, PDFController } from './pdf.controller';
 import { PDFService } from './pdf.service';
 import { StorageService } from '../storage/storage.service';
+import type { WorkspaceQuotaService } from '../collaboration/workspace-quota.service';
 import { CreatePDFDto } from './dto/create-pdf.dto';
 import { CreateHighlightDto } from './dto/create-highlight.dto';
 import { SaveParsedMarkdownDto } from './dto/parsed-markdown.dto';
@@ -25,7 +26,7 @@ function storage(): StorageService {
     BUCKET_BASE_URL: 'https://bucket.example',
   });
   jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-  return new StorageService(config, {} as any);
+  return new StorageService(config, {} as WorkspaceQuotaService);
 }
 
 describe('PDFs', () => {

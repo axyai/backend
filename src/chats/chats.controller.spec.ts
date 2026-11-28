@@ -2,6 +2,7 @@ import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { ChatsController } from './chats.controller';
 import { ChatsService } from './chats.service';
 import type { MessagesService } from '../messages/messages.service';
+import type { WorkspaceQuotaService } from '../modules/collaboration/workspace-quota.service';
 import { CreateChatDto } from './dto/create-chat.dto';
 import { UpdateChatDto } from './dto/update-chat.dto';
 import {
@@ -20,7 +21,7 @@ describe('chats', () => {
   beforeEach(() => {
     const w = world();
     mocks = w.mocks;
-    const service = new ChatsService(w.prisma, {} as any);
+    const service = new ChatsService(w.prisma, {} as WorkspaceQuotaService);
     controller = new ChatsController(service, {} as MessagesService, w.prisma);
     mocks.chat.create.mockResolvedValue({ id: 'new-chat' });
     mocks.chat.update.mockResolvedValue({ id: ids.chat });
@@ -214,7 +215,7 @@ describe('naming a chat with a model', () => {
     mocks.platformSetting.findUnique.mockResolvedValue(
       platformOn ? { key: 'platform_ai', value: { enabled: true } } : null,
     );
-    const service = new ChatsService(prisma, {} as any);
+    const service = new ChatsService(prisma, {} as WorkspaceQuotaService);
     const writer = jest.fn().mockResolvedValue({
       text: 'Noether currents',
       inputTokens: 40,

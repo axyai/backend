@@ -4,6 +4,7 @@ import type { DoiService } from './doi.service';
 import { FetchDoiDto } from './dto/fetch-doi.dto';
 import { ArxivController } from '../arxiv/arxiv.controller';
 import type { ArxivService } from '../arxiv/arxiv.service';
+import type { LiveEvents } from '../../yjs/live-events.service';
 import { FetchArxivDto, SearchArxivDto } from '../arxiv/dto/fetch-arxiv.dto';
 import {
   ids,
@@ -85,7 +86,7 @@ describe('fetching papers into a chat', () => {
   it('tells the others in the chat that a paper arrived, once it is stored', async () => {
     const w = world();
     const paper = jest.fn();
-    const live = { paper } as unknown as any;
+    const live = { paper } as unknown as LiveEvents;
     const withLive = new DoiController(
       { fetchDoiPDF: fetchDoi } as unknown as DoiService,
       w.prisma,

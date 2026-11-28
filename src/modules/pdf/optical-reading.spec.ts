@@ -19,6 +19,7 @@ import { lettersIn, opticalText, pageRuns } from './optical-text';
 import { TEST_EXTRACTOR, testPages } from './test-extractor';
 import type { StorageService } from '../storage/storage.service';
 import type { PrismaService } from '../../prisma/prisma.service';
+import type { LiveEvents } from '../../yjs/live-events.service';
 import type { PlanLimitsService } from '../../common/plan-limits.service';
 
 type Row = Record<string, unknown>;
@@ -190,7 +191,7 @@ function liveLog() {
       _by: null,
       extra: Row,
     ) => events.push({ change, ...extra }),
-  } as unknown as any;
+  } as unknown as LiveEvents;
   return { events, live };
 }
 

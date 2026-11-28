@@ -16,6 +16,7 @@ import { randomUUID } from 'crypto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 import { chunkPages } from '../../ai/retrieval';
+import { LiveEvents } from '../../yjs/live-events.service';
 import { OpticalClient, OpticalError } from './optical-client.service';
 import { lettersIn, opticalText, pageRuns } from './optical-text';
 import { passagesWritten } from '../../ai/embeddings/embedding-queue';
@@ -73,7 +74,7 @@ export class OpticalReadingService
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
     private readonly client: OpticalClient,
-    @Optional() private readonly live?: any,
+    @Optional() private readonly live?: LiveEvents,
     @Optional() private readonly notify?: any,
   ) {}
 

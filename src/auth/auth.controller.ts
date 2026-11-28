@@ -1,5 +1,6 @@
 import { Controller, Post, Body, Req, UseGuards, Get } from '@nestjs/common';
 import { AuthService } from './auth.service';
+import { OtpService } from './otp.service';
 import { RegisterDto, VerifyRegistrationDto } from './dto/register.dto';
 import {
   LoginDto,
@@ -23,7 +24,7 @@ const CHECKS_CODE = { default: { ttl: 60_000, limit: 10 } };
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
-    private readonly otp: any,
+    private readonly otp: OtpService,
   ) {}
 
   @Public()

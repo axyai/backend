@@ -8,6 +8,8 @@ import { PlanLimitsService } from '../common/plan-limits.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateProjectMemberDto } from './dto/update-project-member.dto';
 import { InviteProjectMemberDto } from './dto/invite-project-member.dto';
+import { CollaborationInviteService } from '../modules/collaboration/collaboration-invite.service';
+import { LiveEvents } from '../yjs/live-events.service';
 import {
   assertProjectAccess,
   canGrantProjectRole,
@@ -27,8 +29,8 @@ const ROLE_TOO_HIGH = 'You cannot give someone a role above your own.';
 export class ProjectMembersService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly inviteService: any,
-    private readonly live: any,
+    private readonly inviteService: CollaborationInviteService,
+    private readonly live: LiveEvents,
     @Optional() plans?: PlanLimitsService,
     /** Tells people they were added, given a new role, or removed (notifications/). */
     @Optional() private readonly notify?: any,

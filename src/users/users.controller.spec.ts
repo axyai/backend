@@ -1,6 +1,10 @@
+import { ConflictException } from '@nestjs/common';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
+import { ConfigService } from '@nestjs/config';
 import * as speakeasy from 'speakeasy';
+import { TwoFactorService } from '../auth/two-factor.service';
+import { AttemptCounter } from '../common/attempt-counter';
 import {
   TwoFactorTokenDto,
   UpdateUserDto,
@@ -34,12 +38,13 @@ describe('users', () => {
 
   it('writes only preference columns, never the owner', async () => {
     const { prisma, mocks } = fakePrisma();
-    const service = new UsersService(prisma, {} as any);
+    const service = new UsersService(prisma, {} as TwoFactorService);
     const dto = await pipeBody(UpdateUserPreferencesDto, {
       theme: 'dark',
       user_id: ids.stranger,
       id: 'x',
     });
+    await new UsersController(service).updateUserPreferences(ids.viewer, dto);
     const args = firstArg<{
       where: { user_id: string };
       update: Record<string, unknown>;
@@ -69,34 +74,69 @@ describe('users', () => {
       generateSecret: () => ({ secret: 'NEW', otpauth_url: 'otpauth://x' }),
       generateQRCode: () => Promise.resolve('data:image/png;base64,'),
       sealForStorage: (secret: string) => `v1.${secret}`,
-    } as unknown as any;
+    } as unknown as TwoFactorService;
+    const service = new UsersService(prisma, twoFactor);
     mocks.userSecurity.findUnique.mockResolvedValue({
       two_factor_enabled: true,
       two_factor_secret: 'v1.OLD',
     });
+    await expect(
+      service.setup2FA(ids.viewer, 'viewer@example.org'),
+    ).rejects.toBeInstanceOf(ConflictException);
     expect(mocks.userSecurity.upsert).not.toHaveBeenCalled();
     // An account without it, or one that began setting it up and never finished, starts (again) freely.
     for (const row of [null, { two_factor_enabled: false }]) {
       mocks.userSecurity.findUnique.mockResolvedValue(row);
+      await expect(
+        service.setup2FA(ids.viewer, 'viewer@example.org'),
+      ).resolves.toMatchObject({ secret: 'NEW' });
     }
     expect(mocks.userSecurity.upsert).toHaveBeenCalledTimes(2);
   });
 
   it('holds turning two-factor off, and new backup codes, to the sign-in rule: five wrong codes for the account, then a wait, even for the right code', async () => {
     const { prisma, mocks } = fakePrisma();
+    const twoFactor = new TwoFactorService({
+      get: (name: string) =>
+        name === 'AI_KEY_SECRET'
+          ? 'a-sealing-secret-of-at-least-32-chars'
+          : 'test',
+    } as unknown as ConfigService);
+    twoFactor.attempts = new AttemptCounter(null);
     const secret = speakeasy.generateSecret({ length: 32 }).base32;
     mocks.userSecurity.upsert.mockResolvedValue({
       user_id: ids.viewer,
       two_factor_enabled: true,
+      two_factor_secret: twoFactor.sealForStorage(secret),
       backup_codes: [],
     });
+    const service = new UsersService(prisma, twoFactor);
+    for (let i = 0; i < 5; i++)
+      await expect(
+        i % 2
+          ? service.disable2FA(ids.viewer, '000000')
+          : service.regenerateBackupCodes(ids.viewer, '000000'),
+      ).rejects.toMatchObject({ status: 400 });
+    await expect(
+      service.disable2FA(
+        ids.viewer,
+        speakeasy.totp({ secret, encoding: 'base32' }),
+      ),
+    ).rejects.toMatchObject({ status: 429 });
     expect(mocks.userSecurity.update).not.toHaveBeenCalled();
     // Another account has its own count.
     mocks.userSecurity.upsert.mockResolvedValue({
       user_id: ids.stranger,
       two_factor_enabled: true,
+      two_factor_secret: twoFactor.sealForStorage(secret),
       backup_codes: [],
     });
+    await expect(
+      service.disable2FA(
+        ids.stranger,
+        speakeasy.totp({ secret, encoding: 'base32' }),
+      ),
+    ).resolves.toEqual({ disabled: true });
   });
 
   it('ends one session without signing out the others that share its address', async () => {
@@ -106,7 +146,8 @@ describe('users', () => {
       user_id: ids.viewer,
       ip_address: '203.0.113.7',
     });
-    const service = new UsersService(prisma, {} as any);
+    const service = new UsersService(prisma, {} as TwoFactorService);
+    await service.deleteUserSession(ids.viewer, 'phone');
     const revoked = mocks.refreshToken.updateMany.mock.calls.map(
       (call: [{ where: Record<string, unknown> }]) => call[0].where,
     );
@@ -117,7 +158,8 @@ describe('users', () => {
 
   it('ending every other session also ends refresh tokens tied to no session', async () => {
     const { prisma, mocks } = fakePrisma();
-    const service = new UsersService(prisma, {} as any);
+    const service = new UsersService(prisma, {} as TwoFactorService);
+    await service.deleteAllUserSessions(ids.viewer, 'laptop');
     expect(
       firstArg<{ where: Record<string, unknown> }>(
         mocks.refreshToken.updateMany,
@@ -132,7 +174,10 @@ describe('users', () => {
   it('answers 409 with a plain message for a taken username', async () => {
     const { prisma, mocks } = fakePrisma();
     mocks.user.findUnique.mockResolvedValue({ id: ids.stranger });
-    const service = new UsersService(prisma, {} as any);
+    const service = new UsersService(prisma, {} as TwoFactorService);
+    await expect(
+      service.update(ids.viewer, { username: 'taken' }),
+    ).rejects.toBeInstanceOf(ConflictException);
   });
 
   describe('deleting an account', () => {
@@ -144,7 +189,10 @@ describe('users', () => {
       mocks.userBilling.findUnique.mockResolvedValue({
         stripe_subscription_id: 'sub_1',
       });
-      const service = new UsersService(prisma, {} as any);
+      const service = new UsersService(prisma, {} as TwoFactorService);
+      await expect(service.deleteUser(ids.viewer)).rejects.toThrow(
+        'Your subscription is still running',
+      );
       expect(mocks.user.delete).not.toHaveBeenCalled();
     });
 
@@ -155,7 +203,10 @@ describe('users', () => {
         { id: 'p1', title: 'Invariant theory notes', members: [{ id: 'm1' }] },
         { id: 'p2', title: 'Alone', members: [] },
       ]);
-      const service = new UsersService(prisma, {} as any);
+      const service = new UsersService(prisma, {} as TwoFactorService);
+      await expect(service.deleteUser(ids.viewer)).rejects.toThrow(
+        'Other people are members of a project you own ("Invariant theory notes"). Delete it or remove the other members first, then delete your account.',
+      );
       expect(mocks.user.delete).not.toHaveBeenCalled();
       expect(mocks.project.deleteMany).not.toHaveBeenCalled();
     });
@@ -172,7 +223,8 @@ describe('users', () => {
       mocks.project.findMany.mockResolvedValue([
         { id: 'p2', title: 'Alone', members: [] },
       ]);
-      const service = new UsersService(prisma, {} as any);
+      const service = new UsersService(prisma, {} as TwoFactorService);
+      await service.deleteUser(ids.viewer);
       expect(mocks.project.deleteMany).toHaveBeenCalledWith({
         where: { created_by: ids.viewer },
       });
@@ -184,7 +236,10 @@ describe('users', () => {
     it('answers "not found" only when the account is gone', async () => {
       const { prisma, mocks } = fakePrisma();
       mocks.user.findUnique.mockResolvedValue(null);
-      const service = new UsersService(prisma, {} as any);
+      const service = new UsersService(prisma, {} as TwoFactorService);
+      await expect(service.deleteUser(ids.viewer)).rejects.toThrow(
+        'User not found',
+      );
     });
   });
 

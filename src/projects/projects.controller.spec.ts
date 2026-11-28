@@ -1,6 +1,7 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { ProjectsController } from './projects.controller';
 import { ProjectsService } from './projects.service';
+import type { WorkspaceQuotaService } from '../modules/collaboration/workspace-quota.service';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import {
@@ -19,7 +20,7 @@ describe('projects', () => {
     const w = world();
     mocks = w.mocks;
     controller = new ProjectsController(
-      new ProjectsService(w.prisma, {} as any),
+      new ProjectsService(w.prisma, {} as WorkspaceQuotaService),
       w.prisma,
     );
   });
