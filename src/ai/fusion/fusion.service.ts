@@ -27,6 +27,7 @@ import {
   type ProviderId,
 } from '../ai-providers';
 import { modelName } from '../model-name';
+import { sourceEntry } from '../sources';
 import { listPlans, plansWith } from '../../common/plan-limits';
 import {
   DRAFT_INSTRUCTIONS,
@@ -613,7 +614,7 @@ export class FusionService {
       });
       return;
     }
-    emit({ type: 'sources' });
+    emit({ type: 'sources', sources: gathered.offered.map(sourceEntry) });
 
     // Each drafter's own prompt, fitted to its own context; one whose context cannot hold the question and its papers is left out.
     const lanes: Lane[] = fusion.drafters.map(({ label, route }) => {

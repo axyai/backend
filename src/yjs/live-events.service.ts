@@ -3,6 +3,7 @@
  */
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { SOURCES_INCLUDE } from '../ai/sources';
 import { PANEL_REFERENCES_INCLUDE } from '../ai/panel-context';
 import type { BusHeader } from './live-bus';
 import { errorKind } from './yjs-persistence.service';
@@ -15,6 +16,7 @@ const AUTHOR = {
 /** The message row every list route returns (messages.service.ts), so a page maps a live message exactly as a listed one. */
 export const MESSAGE_ROW_INCLUDE = {
   user: AUTHOR,
+  sources: SOURCES_INCLUDE,
   panel_references: PANEL_REFERENCES_INCLUDE,
 } as const;
 

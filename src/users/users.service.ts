@@ -1,3 +1,4 @@
+import { ConnectionsService } from '../connections/connections.service';
 import {
   BadRequestException,
   ConflictException,
@@ -62,7 +63,7 @@ export class UsersService {
     /** Ends the notification streams of a session that is ended. */
     @Optional() private readonly stream?: any,
     /** Ends Axya's access at each provider a deleted account connected (connections/connections.service.ts). */
-    @Optional() private readonly connections?: any,
+    @Optional() private readonly connections?: ConnectionsService,
   ) {}
 
   async findAll(): Promise<PublicUser[]> {

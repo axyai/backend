@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { SOURCES_INCLUDE } from '../ai/sources';
 import { PANEL_REFERENCES_INCLUDE } from '../ai/panel-context';
 import { LIVE_MESSAGE, purgeAt, purgeCutoff } from '../common/access/trash';
 import { MESSAGE_NOT_FOUND } from '../common/access/chat-access';
@@ -73,6 +74,7 @@ export class MessagesService {
       },
       include: {
         user: AUTHOR,
+        sources: SOURCES_INCLUDE,
         panel_references: PANEL_REFERENCES_INCLUDE,
         message_files: MESSAGE_IMAGES_INCLUDE,
       },
@@ -107,6 +109,7 @@ export class MessagesService {
           where: { chat_id: chatId, ...LIVE_MESSAGE },
           include: {
             user: AUTHOR,
+            sources: SOURCES_INCLUDE,
             panel_references: PANEL_REFERENCES_INCLUDE,
             message_files: MESSAGE_IMAGES_INCLUDE,
           },
@@ -177,6 +180,7 @@ export class MessagesService {
       where: { id, ...LIVE_MESSAGE },
       include: {
         user: AUTHOR,
+        sources: SOURCES_INCLUDE,
         panel_references: PANEL_REFERENCES_INCLUDE,
         message_files: MESSAGE_IMAGES_INCLUDE,
       },
@@ -270,6 +274,7 @@ export class MessagesService {
         where: { id: { in: back.map((m) => m.id) }, ...LIVE_MESSAGE },
         include: {
           user: AUTHOR,
+          sources: SOURCES_INCLUDE,
           panel_references: PANEL_REFERENCES_INCLUDE,
           message_files: MESSAGE_IMAGES_INCLUDE,
         },
@@ -318,6 +323,7 @@ export class MessagesService {
       where,
       include: {
         user: AUTHOR,
+        sources: SOURCES_INCLUDE,
         panel_references: PANEL_REFERENCES_INCLUDE,
         message_files: MESSAGE_IMAGES_INCLUDE,
       },

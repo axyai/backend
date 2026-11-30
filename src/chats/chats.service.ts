@@ -8,6 +8,7 @@ import {
 import { CreateChatDto } from './dto/create-chat.dto';
 import { UpdateChatDto } from './dto/update-chat.dto';
 import { PrismaService } from '../prisma/prisma.service';
+import { SOURCES_INCLUDE } from '../ai/sources';
 import { PANEL_REFERENCES_INCLUDE } from '../ai/panel-context';
 import { WorkspaceQuotaService } from '../modules/collaboration/workspace-quota.service';
 import { assertChatAccess, CHAT_NOT_FOUND } from '../common/access/chat-access';
@@ -284,6 +285,7 @@ export class ChatsService {
       // Each message with the sources a reply cited and the passages a question quoted (src/ai/sources.ts).
       include: {
         user: PERSON,
+        sources: SOURCES_INCLUDE,
         panel_references: PANEL_REFERENCES_INCLUDE,
       },
       orderBy: { created_at: 'asc' },

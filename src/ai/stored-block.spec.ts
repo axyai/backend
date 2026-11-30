@@ -2,6 +2,11 @@ import 'reflect-metadata';
 import { blockJson, inertBlocks, withoutBlocks } from './stored-block';
 import { fusionForModel, readFusion } from './fusion/fusion-format';
 import {
+  readResearch,
+  researchMarkdown,
+  researchText,
+} from './research/research-format';
+import {
   readGrounding,
   storedForModel,
   withGrounding,
@@ -17,6 +22,7 @@ describe('the blocks stored with a reply', () => {
     expect(blockJson(text, 'research')).toBe('{"v":1}');
     expect(blockJson(text, 'fusion')).toBeNull();
     expect(withoutBlocks(text, ['research'])).toBe('An answer.\nMore.');
+    expect(researchText(text)).toBe('An answer.\nMore.');
     expect(storedForModel(text)).toBe('An answer.\nMore.');
     const two =
       'a\n```grounding\n{}\n```\nb\n\n```research\n{}\n```\n\n```research\n{}\n```';
@@ -41,6 +47,9 @@ describe('the blocks stored with a reply', () => {
       '```grounding\n{',
     ]) {
       const text = flood + tail;
+      readResearch(text);
+      researchText(text);
+      researchMarkdown(text);
       readGrounding(text);
       storedForModel(text);
       readFusion(text);

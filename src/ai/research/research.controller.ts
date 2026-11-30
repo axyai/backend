@@ -37,11 +37,20 @@ import { CurrentUser } from '../../auth/decorators/current-user.decorator';
 import { PrismaService } from '../../prisma/prisma.service';
 import { assertChatAccess } from '../../common/access/chat-access';
 import { REQUESTABLE_PROVIDERS } from '../dto/ai-layer.dto';
+import { WHERE, type Where } from './research-format';
 
 export class ResearchStepDto {
   @IsString({ message: 'Write each sub-question as text.' })
   @Length(1, 1_000, { message: 'A sub-question is at most 300 characters.' })
   question: string;
+
+  @IsArray({ message: 'Say where each sub-question looks.' })
+  @ArrayMaxSize(4)
+  @IsIn(WHERE, {
+    each: true,
+    message: 'A sub-question looks in papers, web, chat, or library.',
+  })
+  where: Where[];
 }
 
 export class ProposeResearchDto {

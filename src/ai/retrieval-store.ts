@@ -5,6 +5,11 @@ import type { PrismaService } from '../prisma/prisma.service';
 import { fromBytes } from './embeddings/embedding-vectors';
 import { LIVE_CHAT, LIVE_PDF, LIVE_RECORDING } from '../common/access/trash';
 import {
+  memberProjectOf,
+  openingLinkedPassages,
+  searchLinkedPassages,
+} from '../connections/source-retrieval';
+import {
   MAX_PASSAGES,
   MEANING_CANDIDATES,
   anyWordsQuery,
@@ -522,6 +527,7 @@ export async function retrieveSources(
   const linked = {
     chatId: input.chatId,
     chatIds,
+    projectId: await memberProjectOf(db, input.userId, input.chatId),
   };
   // The question is embedded while the words are searched; a failure there leaves the full-text ranking as it is.
   const asked =
@@ -534,6 +540,7 @@ export async function retrieveSources(
     : [
         ...(await searchPassages(db, chatIds, input.question, limit)),
         ...(await searchRecordingPassages(db, chatIds, input.question, limit)),
+        ...(await searchLinkedPassages(db, linked, input.question, limit)),
       ];
   if (asked && candidates.length) {
     const question = await asked;
@@ -574,7 +581,7 @@ export async function retrieveSources(
     );
   // Nothing in the chat's papers or recordings to fall back on: the opening passages of what is linked.
   if (groups.length === 0)
-    {}
+    groups = choosePassages(await openingLinkedPassages(db, linked), chatIds);
   return [
     ...quoted.map((q, i) => ({ ...q, label: `Source ${i + 1}` })),
     ...groups.map((group, i) =>

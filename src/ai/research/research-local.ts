@@ -11,6 +11,12 @@
 import { LocalModelFailure } from '../local-model';
 import { firstSentence } from '../web/passages';
 import { REMOVED_SENTENCE } from '../web/untrusted';
+import type {
+  ResearchSource,
+  ResearchStep,
+  StepNote,
+  Where,
+} from './research-format';
 
 export const has = (question: string, word: string) =>
   question.toLowerCase().includes(`[${word}]`);
@@ -30,7 +36,7 @@ export function localPace(question: string) {
 const TOPICS: {
   test: RegExp;
   title: string;
-  steps: [string, any[]][];
+  steps: [string, Where[]][];
   gap: string;
 }[] = [
   {
@@ -128,7 +134,7 @@ function topicOf(question: string) {
 export function localPlanText(
   question: string,
   maxSteps: number,
-  available: readonly any[],
+  available: readonly Where[],
 ): string {
   const topic = topicOf(question);
   const plain = question
@@ -137,7 +143,7 @@ export function localPlanText(
     .trim();
   // Each step names the subject, so it can be searched for on its own.
   const subject = (plain.split(/[:?]/)[0] || plain).trim().slice(0, 80);
-  const steps: [string, any[]][] = topic
+  const steps: [string, Where[]][] = topic
     ? topic.steps
     : [
         [
@@ -191,8 +197,8 @@ function sentenceOf(source: { text: string; title: string }): string {
 /** A note, as a model would write it, from what was read. */
 export function localNoteText(
   question: string,
-  step: any,
-  sources: readonly (any & { text: string })[],
+  step: ResearchStep,
+  sources: readonly (ResearchSource & { text: string })[],
   isFirst: boolean,
 ): string {
   const findings = sources.slice(0, 3).map((source) =>
@@ -215,8 +221,8 @@ export function localNoteText(
 export function localReportText(input: {
   question: string;
   title: string;
-  steps: readonly any[];
-  notes: readonly any[];
+  steps: readonly ResearchStep[];
+  notes: readonly StepNote[];
 }): string {
   const lines: string[] = [];
   const first = input.notes

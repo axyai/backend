@@ -9,6 +9,14 @@ import {
   type PassageRow,
 } from './retrieval';
 import { quoteSources, retrieveSources } from './retrieval-store';
+import {
+  SOURCES_INCLUDE,
+  citedRows,
+  clock,
+  quoteRows,
+  sourceEntry,
+  sourcesUserText,
+} from './sources';
 import { StreamMessageDto } from './dto/ai-layer.dto';
 import { pipeErrors } from '../common/access/fake-prisma.testing-spec';
 
@@ -54,6 +62,12 @@ const printed = (pdfId: string, index: number, score: number): PassageRow => ({
 
 describe('a recording’s passages as sources', () => {
   it('says a time as a player shows it', () => {
+    expect([0, 7_900, 762_000, 3_800_000].map(clock)).toEqual([
+      '0:07'.replace('7', '0'),
+      '0:07',
+      '12:42',
+      '1:03:20',
+    ]);
   });
 
   it('joins neighbouring passages of one recording into one source that spans their times', () => {
@@ -100,13 +114,103 @@ describe('a recording’s passages as sources', () => {
       { ...sourceOfGroup([printed('paper', 0, 0.2)], 'Source 2') },
       { ...sourceOfGroup([spoken('talk', 2)], 'Source 3'), kind: 'quote' },
     ];
+    const text = sourcesUserText(offered);
+    expect(text).toContain(
+      'Passages from the papers and the recordings in this chat:',
+    );
+    expect(text).toContain(
+      '[Source 1] Seminar on boundary terms, recording, 12:30 to 12:58\nPassage 25 of the talk.',
+    );
+    expect(text).toContain('[Source 2] paper.pdf, page 2\n');
+    expect(text).toContain(
+      '[Source 3] Seminar on boundary terms, recording, 1:00 to 1:28 (quoted by the person)',
+    );
+    expect(sourcesUserText([offered[0]])).toContain(
+      'Passages from the recordings in this chat:',
+    );
   });
 
   it('sends and stores a recording’s source with its times and no page', () => {
     const source = sourceOfGroup([spoken('talk', 25, 0.61)], 'Source 1');
+    expect(sourceEntry(source)).toEqual({
+      label: 'Source 1',
+      kind: 'passage',
+      pdf_id: null,
+      recording_id: 'talk',
+      start_ms: 750_000,
+      end_ms: 778_000,
+      source_file_id: null,
+      line_start: null,
+      line_end: null,
+      page: null,
+      file_name: 'Seminar on boundary terms',
+      snippet: 'Passage 25 of the talk.',
+      start: 0,
+      end: 0,
+      score: 0.61,
+      highlight_id: null,
+    });
+    const [cited] = citedRows('reply', 'It was said then [Source 1].', [
+      source,
+    ]);
+    expect(cited).toMatchObject({
+      message_id: 'reply',
+      kind: 'cited',
+      label: 'Source 1',
+      pdf_id: null,
+      recording_id: 'talk',
+      start_ms: 750_000,
+      end_ms: 778_000,
+      page: null,
+      file_name: 'Seminar on boundary terms',
+    });
+    const [quote] = quoteRows('question', [
+      {
+        kind: 'quote',
+        pdfId: '',
+        recording: { id: 'talk', startMs: 61_000, endMs: 75_500 },
+        fileName: 'Seminar on boundary terms',
+        page: 0,
+        text: 'so the boundary term vanishes',
+        start: null,
+        end: null,
+        score: null,
+        highlightId: null,
+      },
+    ]);
+    expect(quote).toMatchObject({
+      kind: 'quote',
+      label: 'Quote 1',
+      pdf_id: null,
+      recording_id: 'talk',
+      start_ms: 61_000,
+      end_ms: 75_500,
+      page: null,
+      snippet: 'so the boundary term vanishes',
+    });
+    // A paper's source keeps its page and has no times.
+    expect(
+      sourceEntry(sourceOfGroup([printed('paper', 0, 0.2)], 'Source 2')),
+    ).toMatchObject({
+      pdf_id: 'paper',
+      page: 2,
+      recording_id: null,
+      start_ms: null,
+      end_ms: null,
+      source_file_id: null,
+      line_start: null,
+      line_end: null,
+    });
   });
 
   it('reads a message’s sources back with their recording and times', () => {
+    expect(SOURCES_INCLUDE.select).toMatchObject({
+      recording_id: true,
+      start_ms: true,
+      end_ms: true,
+      pdf_id: true,
+      page: true,
+    });
   });
 
   it('keeps only the cited ones, as for a paper', () => {
@@ -502,7 +606,7 @@ describe('a quote from a transcript in the stream’s body', () => {
     [{ recording_id: id, text: 'x' }],
   ])('is refused in one sentence when it is malformed: %j', async (quote) => {
     expect(
-      await pipeErrors(StreamMessageDto, { content: 'hi', quotes: [] }),
+      await pipeErrors(StreamMessageDto, { content: 'hi', quotes: [quote] }),
     ).toEqual([
       'Each quoted passage needs its text (1 to 4,000 characters) and where it is from: the id of its PDF and its page number (from 1), the id of its recording and its start and end in milliseconds, or the id of its linked file and its first and last lines.',
     ]);
@@ -517,7 +621,7 @@ describe('a quote from a linked file', () => {
       { source_file_id: id, page: 3, text: 'x' },
     ])
       expect(
-        await pipeErrors(StreamMessageDto, { content: 'hi', quotes: [] }),
+        await pipeErrors(StreamMessageDto, { content: 'hi', quotes: [quote] }),
       ).toEqual([]);
     for (const quote of [
       { source_file_id: 'nope', line_start: 1, line_end: 1, text: 'x' },
@@ -527,7 +631,7 @@ describe('a quote from a linked file', () => {
       { source_file_id: id, pdf_id: id, page: 1, text: 'x' },
     ])
       expect(
-        await pipeErrors(StreamMessageDto, { content: 'hi', quotes: [] }),
+        await pipeErrors(StreamMessageDto, { content: 'hi', quotes: [quote] }),
       ).toHaveLength(1);
   });
 
@@ -572,5 +676,14 @@ describe('a quote from a linked file', () => {
         },
       }),
     );
+    // Stored, the quote names the file and its lines.
+    expect(quoteRows('m', quoted)[0]).toMatchObject({
+      kind: 'quote',
+      source_file_id: 'kept',
+      line_start: 12,
+      line_end: 14,
+      pdf_id: null,
+      recording_id: null,
+    });
   });
 });
