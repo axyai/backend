@@ -3,6 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
+import { AppModule } from '../src/app.module';
 import { EmailService } from '../src/common/email/email.service';
 import { StorageService } from '../src/modules/storage/storage.service';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -81,7 +82,7 @@ describe('Connections (e2e, no database, no provider)', () => {
 
   beforeAll(async () => {
     prisma = fakePrisma();
-    const moduleRef = await Test.createTestingModule({ imports: [] })
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
       .useValue(prisma)
       .overrideProvider(EmailService)

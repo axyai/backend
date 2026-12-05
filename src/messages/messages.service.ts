@@ -10,6 +10,7 @@ import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { SOURCES_INCLUDE } from '../ai/sources';
 import { PANEL_REFERENCES_INCLUDE } from '../ai/panel-context';
+import { NotificationTriggers } from '../notifications/notification-triggers.service';
 import { LIVE_MESSAGE, purgeAt, purgeCutoff } from '../common/access/trash';
 import { MESSAGE_NOT_FOUND } from '../common/access/chat-access';
 
@@ -57,7 +58,7 @@ export class MessagesService {
   constructor(
     private prisma: PrismaService,
     /** Tells the chat's other people about a person's message (notifications/). */
-    @Optional() private readonly notify?: any,
+    @Optional() private readonly notify?: NotificationTriggers,
     /** Signs the addresses of a question's images (withImages); without a bucket, none are shown. */
     @Optional() private readonly storage?: StorageService,
   ) {}

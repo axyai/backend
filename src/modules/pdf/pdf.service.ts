@@ -24,6 +24,7 @@ import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
 import { signInternalRequest } from '../../common/internal-hmac';
 import { PdfReadingService } from './pdf-reading.service';
+import { NotificationTriggers } from '../../notifications/notification-triggers.service';
 import { LIVE_PDF } from '../../common/access/trash';
 import { siteUrls } from '../../common/site';
 
@@ -69,7 +70,7 @@ export class PDFService {
     private configService: ConfigService,
     @Optional() private readonly reading?: PdfReadingService,
     /** Tells whoever made a highlight a comment covers (notifications/). */
-    @Optional() private readonly notify?: any,
+    @Optional() private readonly notify?: NotificationTriggers,
   ) {}
 
   /** The size of an upload as the bucket holds it, after checking the key is one the server issued to this person for this chat and that no paper records it yet: 400 for a key that is not theirs or a file that never arrived, 409 for one already recorded. */

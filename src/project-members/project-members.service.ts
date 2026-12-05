@@ -10,6 +10,7 @@ import { UpdateProjectMemberDto } from './dto/update-project-member.dto';
 import { InviteProjectMemberDto } from './dto/invite-project-member.dto';
 import { CollaborationInviteService } from '../modules/collaboration/collaboration-invite.service';
 import { LiveEvents } from '../yjs/live-events.service';
+import { NotificationTriggers } from '../notifications/notification-triggers.service';
 import {
   assertProjectAccess,
   canGrantProjectRole,
@@ -33,7 +34,7 @@ export class ProjectMembersService {
     private readonly live: LiveEvents,
     @Optional() plans?: PlanLimitsService,
     /** Tells people they were added, given a new role, or removed (notifications/). */
-    @Optional() private readonly notify?: any,
+    @Optional() private readonly notify?: NotificationTriggers,
   ) {
     this.plans = plans ?? new PlanLimitsService(prisma);
   }

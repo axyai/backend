@@ -9,6 +9,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { InviteChatParticipantDto } from './dto/invite-chat-participant.dto';
 import { CollaborationInviteService } from '../modules/collaboration/collaboration-invite.service';
 import { LiveEvents } from '../yjs/live-events.service';
+import { NotificationTriggers } from '../notifications/notification-triggers.service';
 import {
   assertChatAccess,
   chatAccessAllows,
@@ -26,7 +27,7 @@ export class ChatParticipantsService {
     private readonly live: LiveEvents,
     @Optional() plans?: PlanLimitsService,
     /** Tells people they were added to a chat or removed from it (notifications/). */
-    @Optional() private readonly notify?: any,
+    @Optional() private readonly notify?: NotificationTriggers,
   ) {
     this.plans = plans ?? new PlanLimitsService(prisma);
   }

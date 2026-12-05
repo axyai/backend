@@ -10,6 +10,7 @@ import {
   Logger,
   Optional,
 } from '@nestjs/common';
+import { NotificationTriggers } from '../../notifications/notification-triggers.service';
 import { ConfigService } from '@nestjs/config';
 import { AiKeysService } from '../ai-keys.service';
 import { AiUsageService, type KeySource } from '../ai-usage.service';
@@ -232,7 +233,7 @@ export class FusionService {
     private readonly platform: PlatformAiService,
     private readonly usage: AiUsageService,
     /** Tells the person a fusion finished while they were in another chat (notifications/). */
-    @Optional() private readonly notify?: any,
+    @Optional() private readonly notify?: NotificationTriggers,
   ) {
     const number = (name: string, fallback: number) => {
       const value = Number(this.config.get<string>(name));

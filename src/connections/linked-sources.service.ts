@@ -16,6 +16,8 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { LiveEvents } from '../yjs/live-events.service';
+import { NotificationStream } from '../notifications/notification-stream.service';
+import { NotificationTriggers } from '../notifications/notification-triggers.service';
 import { PlanLimitsService } from '../common/plan-limits.service';
 import { sizeInWords, uploadLimit } from '../common/plan-limits';
 import {
@@ -126,9 +128,9 @@ export class LinkedSourcesService {
     /** A chat's links are told to everyone with the chat open (yjs/live-events.service.ts). */
     @Optional() private readonly live?: LiveEvents,
     /** A project's links are told to its members on their notification streams: a project has no live connection of its own. */
-    @Optional() private readonly stream?: any,
+    @Optional() private readonly stream?: NotificationStream,
     /** Tells whoever asked for a long read that it ended, when they are elsewhere. */
-    @Optional() private readonly notify?: any,
+    @Optional() private readonly notify?: NotificationTriggers,
   ) {
     this.store = new PrismaConnectionsStore(prisma);
     this.access = async (userId, owner, action) => {

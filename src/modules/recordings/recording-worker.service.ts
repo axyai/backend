@@ -18,6 +18,7 @@ import { StorageService } from '../storage/storage.service';
 import { PlanLimitsService } from '../../common/plan-limits.service';
 import type { MonthlyMeasure } from '../../common/plan-limits';
 import { LiveEvents } from '../../yjs/live-events.service';
+import { NotificationTriggers } from '../../notifications/notification-triggers.service';
 import { MediaClient, MediaError } from './media-client.service';
 import { RecordingsService, isPlanRefusal } from './recordings.service';
 import {
@@ -88,7 +89,7 @@ export class RecordingWorker implements OnModuleInit, OnApplicationShutdown {
     private readonly recordings: RecordingsService,
     @Optional() plans?: PlanLimitsService,
     @Optional() private readonly live?: LiveEvents,
-    @Optional() private readonly notify?: any,
+    @Optional() private readonly notify?: NotificationTriggers,
   ) {
     this.plans = plans ?? new PlanLimitsService(prisma);
     this.recordings.schedule = (id) => this.schedule(id);

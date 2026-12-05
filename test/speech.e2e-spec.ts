@@ -3,6 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
+import { AppModule } from '../src/app.module';
 import { EmailService } from '../src/common/email/email.service';
 import { PrismaService } from '../src/prisma/prisma.service';
 import {
@@ -79,7 +80,7 @@ describe('Dictation (e2e, no database, no speech service)', () => {
   beforeAll(async () => {
     delete process.env.PYTHON_SERVER_URL;
     prisma = fakePrisma();
-    const moduleRef = await Test.createTestingModule({ imports: [] })
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
       .useValue(prisma)
       .overrideProvider(EmailService)

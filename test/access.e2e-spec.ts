@@ -2,6 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
+import { AppModule } from '../src/app.module';
 import { AccessPolicyService } from '../src/auth/access-policy.service';
 import { EmailService } from '../src/common/email/email.service';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -67,7 +68,7 @@ describe('who may sign up and sign in (e2e, no database, no mail)', () => {
     saved = process.env.ADMIN_EMAIL;
     process.env.ADMIN_EMAIL = 'root@example.net';
     prisma = fakePrisma();
-    const moduleRef = await Test.createTestingModule({ imports: [] })
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
       .useValue(prisma)
       .overrideProvider(EmailService)

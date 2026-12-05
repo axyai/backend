@@ -11,6 +11,7 @@ import { randomBytes, createHash } from 'crypto';
 import { CollaborationEmailService } from './collaboration-email.service';
 import { siteUrls } from '../../common/site';
 import type { WorkspaceInvite } from '../../../generated/prisma/client';
+import { NotificationTriggers } from '../../notifications/notification-triggers.service';
 
 export type ResourceType = 'chat' | 'project';
 
@@ -38,7 +39,7 @@ export class CollaborationInviteService {
     private readonly prisma: PrismaService,
     private readonly emailService: CollaborationEmailService,
     /** Tells an invited person who already has an account, in the app (notifications/). */
-    @Optional() private readonly notify?: any,
+    @Optional() private readonly notify?: NotificationTriggers,
   ) {}
 
   async createInvite({

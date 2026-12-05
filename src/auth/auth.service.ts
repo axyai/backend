@@ -26,6 +26,7 @@ import { TwoFactorService } from './two-factor.service';
 import { AccessPolicyService } from './access-policy.service';
 import { Request } from 'express';
 import { AccountSuspended } from './suspension';
+import { NotificationTriggers } from '../notifications/notification-triggers.service';
 
 /** Refresh tokens are stored as this hash, never as issued, so reading the table does not hand out working tokens. */
 export function hashRefreshToken(token: string): string {
@@ -52,7 +53,7 @@ export class AuthService {
     /** Who may sign up and sign in: a platform setting the root administrator changes in the panel (access-policy.service.ts). */
     private accessPolicy: AccessPolicyService,
     /** Tells the person about a sign-in from a new device (notifications/; always on). */
-    @Optional() private readonly notify?: any,
+    @Optional() private readonly notify?: NotificationTriggers,
   ) {}
 
   async checkUsername(

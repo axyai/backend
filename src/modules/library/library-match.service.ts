@@ -10,6 +10,7 @@ import {
 import { PrismaService } from '../../prisma/prisma.service';
 import { cleanArxivId } from '../papers/identifiers';
 import { PapersService } from '../papers/papers.service';
+import { NotificationTriggers } from '../../notifications/notification-triggers.service';
 import { catalogueData, lookupText } from './catalogue';
 
 /** Time between two lookups: each asks five outside indexes, so imports are matched one paper at a time, slowly. */
@@ -43,7 +44,7 @@ export class LibraryMatchService
     private readonly prisma: PrismaService,
     private readonly papers: PapersService,
     /** Tells the importer when a library has nothing left to match (notifications/). */
-    @Optional() private readonly notify?: any,
+    @Optional() private readonly notify?: NotificationTriggers,
   ) {}
 
   /** Libraries this run matched papers for, with when the run started, so each hears once when it has none left. */
