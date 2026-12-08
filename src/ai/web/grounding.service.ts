@@ -2,6 +2,7 @@
  * Grounded answers in the ordinary chat: when the person turns Search on (Papers, Web, or both), the server searches before the model is asked, with a search made from the question's own words (passages.ts, no extra model call), reads the top few results (index papers by their abstracts, web pages through the page reader), screens each passage for text addressed to an AI (untrusted.ts), and hands them to the chat as sources labelled after the chat's own PDF passages. It installs itself on the chat service (AiChatService.ground), so the chat route needs no other change; without this module the chat answers as before.
  */
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
+import { AiChatService, type PreparedChat } from '../ai-chat.service';
 import { PapersService } from '../../modules/papers/papers.service';
 import type { Paper } from '../../modules/papers/paper.types';
 import { WebSearchService } from './web-search.service';
@@ -141,7 +142,7 @@ export class GroundingService implements OnModuleInit {
   private readonly logger = new Logger(GroundingService.name);
 
   constructor(
-    private readonly chat: any,
+    private readonly chat: AiChatService,
     private readonly papers: PapersService,
     private readonly web: WebSearchService,
     private readonly reader: PageReader,
@@ -158,7 +159,7 @@ export class GroundingService implements OnModuleInit {
 
   /** Searches and reads for one question. Never throws: what failed becomes a notice, and the answer goes ahead with what was found. */
   async ground(
-    prepared: any,
+    prepared: PreparedChat,
     emit: (event: SearchEvent) => void,
     signal: AbortSignal,
   ): Promise<Grounding | null> {
@@ -205,7 +206,7 @@ export class GroundingService implements OnModuleInit {
 
   /** Whether this question's web search may run: always on Axya's model keys (the message is counted) and from the development source; on the person's own key, while today's own-key searches last. */
   private async mayUseWeb(
-    prepared: any,
+    prepared: PreparedChat,
     notices: string[],
   ): Promise<boolean> {
     if (prepared.route.source !== 'own' || this.web.development) return true;

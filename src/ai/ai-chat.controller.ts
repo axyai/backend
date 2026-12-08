@@ -20,6 +20,7 @@ import type { Request, Response } from 'express';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { PrismaService } from '../prisma/prisma.service';
 import { assertChatAccess } from '../common/access/chat-access';
+import { AiChatService, type ChatEvent } from './ai-chat.service';
 import { StreamMessageDto } from './dto/ai-layer.dto';
 import { LiveEvents } from '../yjs/live-events.service';
 import { LiveDocsService } from '../yjs/live-docs.service';
@@ -34,13 +35,13 @@ import { fusionRelay } from './fusion/fusion-live';
 export const HEARTBEAT_MS = 15_000;
 
 /** One event on the wire. */
-export const sseFrame = (event: any | FusionEvent) =>
+export const sseFrame = (event: ChatEvent | FusionEvent) =>
   `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`;
 
 @Controller('chats')
 export class AiChatController {
   constructor(
-    private readonly chat: any,
+    private readonly chat: AiChatService,
     private readonly prisma: PrismaService,
     /** Everyone else in the chat sees the question and the reply as it is written (yjs/live-events.service.ts). */
     @Optional() private readonly live?: LiveEvents,
@@ -109,7 +110,7 @@ export class AiChatController {
     const heartbeat = setInterval(() => {
       if (!res.writableEnded) res.write(': keep-alive\n\n');
     }, HEARTBEAT_MS);
-    const send = (event: any | FusionEvent) => {
+    const send = (event: ChatEvent | FusionEvent) => {
       relay?.event(event);
       fusionLive?.event(event);
       if (abort.signal.aborted || res.writableEnded) return;

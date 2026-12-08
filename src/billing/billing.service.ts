@@ -8,6 +8,10 @@ import { PrismaService } from '../prisma/prisma.service';
 import { StripeService } from './stripe.service';
 import { siteUrls } from '../common/site';
 import { configuredPrices, type ConfiguredPrice } from '../common/plans';
+import {
+  noteStudentDiscount,
+  studentCoupon,
+} from '../students/student-pricing';
 
 /** An address Stripe sends the person back to. It must be on the site's own origin, so a checkout cannot be used to bounce someone to another site; when none is given, `fallbackPath` on the site is used. */
 export function siteReturnUrl(
@@ -149,6 +153,23 @@ export class BillingService {
     if (!user) {
       throw new NotFoundException('User not found');
     }
+
+    // A verified student checks out with the student coupon on the subscription: Stripe shows the half price on its own page and charges it.
+    const coupon = await studentCoupon(
+      this.prisma,
+      (name) => this.configService.get<string>(name),
+      userId,
+    );
+    const session = await this.stripeService.createCheckoutSession(
+      userId,
+      user.email,
+      priceId,
+      success,
+      cancel,
+      coupon ?? undefined,
+    );
+    if (coupon) await noteStudentDiscount(this.prisma, userId);
+    return session;
   }
 
   // Create Stripe portal session

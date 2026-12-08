@@ -12,6 +12,17 @@ import {
 } from '@nestjs/common';
 import { NotificationTriggers } from '../../notifications/notification-triggers.service';
 import { ConfigService } from '@nestjs/config';
+import {
+  AiChatService,
+  ChatFailure,
+  type ChatEvent,
+  type ChatRoute,
+  type Meter,
+  type PreparedChat,
+  type PromptContext,
+  type StoredMessage,
+  type StreamRequest,
+} from '../ai-chat.service';
 import { AiKeysService } from '../ai-keys.service';
 import { AiUsageService, type KeySource } from '../ai-usage.service';
 import {
@@ -127,15 +138,15 @@ export type FusionEvent =
       };
     };
 
-export type FusionEmit = (event: any | FusionEvent) => void;
+export type FusionEmit = (event: ChatEvent | FusionEvent) => void;
 
 export interface FusionPlan {
   source: KeySource;
-  drafters: { label: DraftLabel; route: any }[];
-  writer: any;
+  drafters: { label: DraftLabel; route: ChatRoute }[];
+  writer: ChatRoute;
 }
 
-export type PreparedFusion = any & { fusion: FusionPlan };
+export type PreparedFusion = PreparedChat & { fusion: FusionPlan };
 
 /** What GET /ai/fusion answers: whether this person can fuse, why not, with which models, the lineup it starts with, and how many calls a fusion makes. */
 export interface FusionOptions {
@@ -159,21 +170,21 @@ export interface FusionOptions {
 
 interface Lane {
   label: DraftLabel;
-  route: any;
+  route: ChatRoute;
   providerName: string;
-  prompt: ReturnType<any['fitPrompt']>['prompt'] | null;
+  prompt: ReturnType<AiChatService['fitPrompt']>['prompt'] | null;
   note: string | null;
   status: DraftStatus | 'running';
   text: string;
   claims: Claim[];
-  meter: any;
+  meter: Meter;
   /** Claims the final model was given. */
   offered: number;
   start: number;
   end: number;
 }
 
-const providerNameOf = (route: any) =>
+const providerNameOf = (route: ChatRoute) =>
   route.provider === LOCAL_PROVIDER
     ? 'Local'
     : route.source === 'platform'
@@ -217,7 +228,7 @@ export class FusionService {
   draftIdleMs: number;
   localTimeoutMs = LOCAL_DRAFT_TIMEOUT_MS;
   /** Calls one model; replaced in tests so no provider is ever called. */
-  callModel: any['streamModel'];
+  callModel: AiChatService['streamModel'];
   /** The models this person can fuse with, by source; replaced in tests. */
   candidatesFor: (userId: string) => Promise<{
     source: KeySource | null;
@@ -228,7 +239,7 @@ export class FusionService {
 
   constructor(
     private readonly config: ConfigService,
-    private readonly chat: any,
+    private readonly chat: AiChatService,
     private readonly keys: AiKeysService,
     private readonly platform: PlatformAiService,
     private readonly usage: AiUsageService,
@@ -444,8 +455,8 @@ export class FusionService {
   private async routeFor(
     userId: string,
     candidate: FusionCandidate,
-    prefs: Awaited<ReturnType<any['preferences']>>,
-  ): Promise<any> {
+    prefs: Awaited<ReturnType<AiChatService['preferences']>>,
+  ): Promise<ChatRoute> {
     const base = {
       temperature: prefs.temperature,
       systemNote: prefs.system_note,
@@ -519,7 +530,7 @@ export class FusionService {
   async prepare(
     userId: string,
     chatId: string,
-    body: any,
+    body: StreamRequest,
   ): Promise<PreparedFusion> {
     await this.assertEntitled(userId);
     const asked = cleanFusion(body.fusion ?? {});
@@ -598,7 +609,7 @@ export class FusionService {
       model_name: writer.modelName,
       source: fusion.source,
     });
-    let gathered: any;
+    let gathered: PromptContext;
     try {
       gathered = await this.chat.gatherContext(prepared);
     } catch (err) {
@@ -679,12 +690,12 @@ export class FusionService {
     );
 
     const survivors = lanes.filter((lane) => lane.status === 'complete');
-    const writerMeter: any = { requests: 0, inputTokens: 0, outputTokens: 0 };
+    const writerMeter: Meter = { requests: 0, inputTokens: 0, outputTokens: 0 };
     let answer = '';
     let mode: FusionMode = 'none';
     let note: string | null = null;
     let outcome: 'complete' | 'stopped' | 'failed' = 'complete';
-    let failure: any | null = null;
+    let failure: ChatFailure | null = null;
     let finalRoute = writer;
     let offeredClaims: Partial<Record<string, number>> = {};
     let finalStart: number | null = null;
@@ -697,6 +708,13 @@ export class FusionService {
       outcome = 'failed';
       const reasons = lanes.map(
         (lane) => `${lane.route.modelName}: ${lane.note ?? 'no draft'}`,
+      );
+      failure = new ChatFailure(
+        `None of the drafting models finished, so there was nothing to fuse. ${reasons.join(' ')}`,
+        lanes.find((lane) => lane.status === 'timeout')
+          ? 'timeout'
+          : 'fusion_failed',
+        true,
       );
     } else if (survivors.length === 1) {
       // One draft: it is the answer as its model wrote it, and says why nothing was fused.
@@ -787,11 +805,20 @@ export class FusionService {
         if (signal.aborted) outcome = 'stopped';
         else if (!answer.trim()) {
           outcome = 'failed';
+          failure = new ChatFailure(
+            `${providerNameOf(writer)} sent back an empty answer when fusing the drafts. Try again, or choose another model to write it.`,
+            'empty',
+            true,
+          );
         }
       } catch (err) {
         if (signal.aborted) outcome = 'stopped';
         else {
           outcome = 'failed';
+          failure =
+            err instanceof ChatFailure
+              ? err
+              : this.chat.describe(err, providerNameOf(writer), writer);
         }
       }
       finalEnd = at();
@@ -803,7 +830,7 @@ export class FusionService {
     // The support marks checked against the claims the final model was given.
     const check = mode === 'fused' ? checkSupport(answer, offeredClaims) : null;
     const finalText = check ? check.text : answer;
-    const total: any = [
+    const total: Meter = [
       ...lanes.map((lane) => lane.meter),
       writerMeter,
     ].reduce(
@@ -868,7 +895,7 @@ export class FusionService {
     };
 
     // Stored when anything arrived: the answer, or for a stop or a failure before it, the drafts alone, so what was paid for is kept.
-    let assistant: any | null = null;
+    let assistant: StoredMessage | null = null;
     const keep = finalText.trim() || lanes.some((lane) => lane.text.trim());
     if (keep && !(outcome === 'failed' && survivors.length === 0)) {
       try {
@@ -886,6 +913,11 @@ export class FusionService {
         );
         if (outcome === 'complete') {
           outcome = 'failed';
+          failure = new ChatFailure(
+            'The answer could not be saved. Try again.',
+            'store_failed',
+            true,
+          );
         }
       }
     }
@@ -944,14 +976,22 @@ export class FusionService {
         source: fusion.source,
       });
       emit({ type: 'done', assistant_message: assistant });
-    } else {}
+    } else if (outcome === 'failed' && failure) {
+      emit({
+        type: 'error',
+        message: failure.message,
+        code: failure.code,
+        retryable: failure.retryable,
+        assistant_message: assistant,
+      });
+    }
   }
 
   /** One draft: its own call, its own time limits, its text streamed as `draft` events, and how it ended as `draft_end`. Stop ends it with the rest. */
   private async draft(
     prepared: PreparedFusion,
     lane: Lane,
-    gathered: any,
+    gathered: PromptContext,
     emit: FusionEmit,
     signal: AbortSignal,
     at: () => number,
@@ -1025,6 +1065,11 @@ export class FusionService {
             : `${route.modelName} sent nothing for ${seconds(Math.min(this.draftIdleMs, limitMs))}, so it was left out.`;
       } else {
         lane.status = 'failed';
+        const failure =
+          err instanceof ChatFailure
+            ? err
+            : this.chat.describe(err, lane.providerName, route);
+        lane.note = failure.message;
       }
     } finally {
       clearTimeout(limit);

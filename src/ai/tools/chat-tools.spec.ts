@@ -1,5 +1,13 @@
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import type { ConfigService } from '@nestjs/config';
+import {
+  AiChatService,
+  MAX_TOOL_ROUNDS,
+  type ChatRoute,
+  type Meter,
+  type ToolKit,
+} from '../ai-chat.service';
 import { ChatToolbox, describeCall, MAX_TOOL_TEXT } from './chat-tools';
 import { validImages } from '../chat-images';
 import { geminiRequest } from '../gemini';
@@ -353,10 +361,19 @@ describe('the toolbox over an MCP server', () => {
 });
 
 describe('the tool loop', () => {
+  const service = () =>
+    new AiChatService(
+      { get: () => undefined } as unknown as ConfigService,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+    );
   const route = (
     provider: 'compatible' | 'anthropic',
     baseUrl: string,
-  ): any => ({
+  ): ChatRoute => ({
     source: 'own',
     provider,
     model: provider === 'anthropic' ? 'claude-fake' : 'fake-model',
@@ -376,10 +393,11 @@ describe('the tool loop', () => {
   });
   const kitFor = async (
     runs: Array<{ name: string; args: Record<string, unknown> }>,
-  ): Promise<any> => {
+  ): Promise<ToolKit> => {
     const box = toolbox();
     return {
       tools: await box.tools(),
+      maxRounds: MAX_TOOL_ROUNDS,
       run: async ({ name, args }) => {
         runs.push({ name, args });
         const outcome = await box.run(name, args);
@@ -400,7 +418,15 @@ describe('the tool loop', () => {
   it('calls a tool through an OpenAI-compatible model and answers from its result', async () => {
     const runs: Array<{ name: string; args: Record<string, unknown> }> = [];
     let text = '';
-    const meter: any = { requests: 0, inputTokens: 0, outputTokens: 0 };
+    const meter: Meter = { requests: 0, inputTokens: 0, outputTokens: 0 };
+    await service().streamModel(
+      route('compatible', `${urls.openai}/v1`),
+      prompt,
+      (d) => (text += d),
+      new AbortController().signal,
+      meter,
+      await kitFor(runs),
+    );
     expect(runs).toEqual([
       {
         name: 'sheaf_search_papers',
@@ -426,7 +452,15 @@ describe('the tool loop', () => {
   it('calls a tool through Claude and answers from its result', async () => {
     const runs: Array<{ name: string; args: Record<string, unknown> }> = [];
     let text = '';
-    const meter: any = { requests: 0, inputTokens: 0, outputTokens: 0 };
+    const meter: Meter = { requests: 0, inputTokens: 0, outputTokens: 0 };
+    await service().streamModel(
+      route('anthropic', urls.anthropic),
+      prompt,
+      (d) => (text += d),
+      new AbortController().signal,
+      meter,
+      await kitFor(runs),
+    );
     expect(runs).toEqual([
       { name: 'sheaf_search_papers', args: { query: 'counting geodesics' } },
     ]);
@@ -450,12 +484,34 @@ describe('the tool loop', () => {
     const runs: Array<{ name: string; args: Record<string, unknown> }> = [];
     const kit = { ...(await kitFor(runs)), maxRounds: 0 };
     let text = '';
+    await service().streamModel(
+      route('compatible', `${urls.openai}/v1`),
+      prompt,
+      (d) => (text += d),
+      new AbortController().signal,
+      { requests: 0, inputTokens: 0, outputTokens: 0 },
+      kit,
+    );
     expect(openaiBodies[0].tool_choice).toBe('none');
     expect(runs).toEqual([]);
     expect(openaiBodies).toHaveLength(1);
   });
 
   it('sends no tools without a toolkit', async () => {
+    await service().streamModel(
+      route('compatible', `${urls.openai}/v1`),
+      {
+        ...prompt,
+        messages: [
+          ...prompt.messages,
+          { role: 'assistant' as const, content: 'x' },
+          { role: 'user' as const, content: 'y' },
+        ],
+      },
+      () => undefined,
+      new AbortController().signal,
+      { requests: 0, inputTokens: 0, outputTokens: 0 },
+    );
     expect(openaiBodies[0].tools).toBeUndefined();
   });
 });
@@ -522,10 +578,73 @@ describe('the tool loop through Gemini', () => {
           headers: { 'Content-Type': 'text/event-stream' },
         },
       );
+    const service = new AiChatService(
+      { get: () => undefined } as unknown as ConfigService,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+    );
+    service.geminiFetch = (
+      _url: Parameters<typeof fetch>[0],
+      init?: RequestInit,
+    ) => {
+      const body = JSON.parse(init?.body as string) as (typeof bodies)[number];
+      bodies.push(body);
+      const answered = body.contents.some((c) =>
+        c.parts.some((p) => 'functionResponse' in p),
+      );
+      return Promise.resolve(
+        sseResponse(
+          answered
+            ? [
+                {
+                  candidates: [
+                    {
+                      content: { parts: [{ text: 'See arXiv:1905.04435.' }] },
+                      finishReason: 'STOP',
+                    },
+                  ],
+                  usageMetadata: {
+                    promptTokenCount: 20,
+                    candidatesTokenCount: 6,
+                  },
+                },
+              ]
+            : [
+                {
+                  candidates: [
+                    {
+                      content: {
+                        parts: [
+                          { text: 'Looking. ' },
+                          {
+                            functionCall: {
+                              name: 'sheaf_search_papers',
+                              args: { query: 'geodesics' },
+                            },
+                            thoughtSignature: 'sig-1',
+                          },
+                        ],
+                      },
+                      finishReason: 'STOP',
+                    },
+                  ],
+                  usageMetadata: {
+                    promptTokenCount: 10,
+                    candidatesTokenCount: 3,
+                  },
+                },
+              ],
+        ),
+      );
+    };
     const box = toolbox();
     const runs: string[] = [];
-    const kit: any = {
+    const kit: ToolKit = {
       tools: await box.tools(),
+      maxRounds: MAX_TOOL_ROUNDS,
       run: async ({ name, args }) => {
         runs.push(name);
         const outcome = await box.run(name, args);
@@ -533,7 +652,35 @@ describe('the tool loop through Gemini', () => {
       },
     };
     let text = '';
-    const meter: any = { requests: 0, inputTokens: 0, outputTokens: 0 };
+    const meter: Meter = { requests: 0, inputTokens: 0, outputTokens: 0 };
+    await service.streamModel(
+      {
+        source: 'own',
+        provider: 'gemini',
+        model: 'gemini-fake',
+        modelName: 'Gemini',
+        credentials: {
+          provider: 'gemini',
+          key: 'k',
+          baseUrl: 'https://gemini.invalid/v1beta',
+          guarded: false,
+          local: false,
+        },
+        contextTokens: null,
+        maxOutputTokens: 500,
+        temperature: null,
+        systemNote: null,
+        tools: true,
+      },
+      {
+        system: 'You answer.',
+        messages: [{ role: 'user', content: 'Who counted geodesics?' }],
+      },
+      (d) => (text += d),
+      new AbortController().signal,
+      meter,
+      kit,
+    );
     expect(runs).toEqual(['sheaf_search_papers']);
     expect(text).toBe('Looking. See arXiv:1905.04435.');
     expect(meter).toEqual({ requests: 2, inputTokens: 30, outputTokens: 9 });
@@ -611,10 +758,19 @@ describe('images with a question', () => {
       },
     ],
   };
+  const service = () =>
+    new AiChatService(
+      { get: () => undefined } as unknown as ConfigService,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+    );
   const route = (
     provider: 'compatible' | 'anthropic',
     baseUrl: string,
-  ): any => ({
+  ): ChatRoute => ({
     source: 'own',
     provider,
     model: 'm',
@@ -645,6 +801,13 @@ describe('images with a question', () => {
   });
 
   it('sends them to an OpenAI-compatible model as image parts before the text', async () => {
+    await service().streamModel(
+      route('compatible', `${urls.openai}/v1`),
+      prompt,
+      () => undefined,
+      new AbortController().signal,
+      { requests: 0, inputTokens: 0, outputTokens: 0 },
+    );
     const user = openaiBodies[0].messages[1] as unknown as {
       content: Array<{
         type: string;
@@ -659,6 +822,13 @@ describe('images with a question', () => {
   });
 
   it('sends them to Claude as base64 image blocks before the text', async () => {
+    await service().streamModel(
+      route('anthropic', urls.anthropic),
+      prompt,
+      () => undefined,
+      new AbortController().signal,
+      { requests: 0, inputTokens: 0, outputTokens: 0 },
+    );
     expect(anthropicBodies[0].messages[0].content).toEqual([
       {
         type: 'image',
@@ -699,11 +869,44 @@ describe('a model that does not take tools', () => {
   it('is asked again without them, and answers', async () => {
     rejectTools = true;
     const box = toolbox();
-    const kit: any = {
+    const kit: ToolKit = {
       tools: await box.tools(),
+      maxRounds: MAX_TOOL_ROUNDS,
       run: () => Promise.resolve({ text: '', isError: false }),
     };
     let text = '';
+    await new AiChatService(
+      { get: () => undefined } as unknown as ConfigService,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+    ).streamModel(
+      {
+        source: 'own',
+        provider: 'compatible',
+        model: 'm',
+        modelName: 'M',
+        credentials: {
+          provider: 'compatible',
+          key: 'k',
+          baseUrl: `${urls.openai}/v1`,
+          guarded: false,
+          local: false,
+        },
+        contextTokens: null,
+        maxOutputTokens: 100,
+        temperature: null,
+        systemNote: null,
+        tools: null,
+      },
+      { system: 'x', messages: [{ role: 'user', content: 'Hi' }] },
+      (d) => (text += d),
+      new AbortController().signal,
+      { requests: 0, inputTokens: 0, outputTokens: 0 },
+      kit,
+    );
     expect(openaiBodies.map((b) => Boolean(b.tools))).toEqual([true, false]);
     expect(text).toBe('Let me look.');
   });

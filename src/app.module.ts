@@ -40,11 +40,13 @@ import { LibraryModule } from './modules/library/library.module';
 import { YjsModule } from './yjs/yjs.module';
 import { BillingModule } from './billing/billing.module';
 import { UsageModule } from './usage/usage.module';
+import { CardsModule } from './cards/cards.module';
 import { AuditModule } from './audit/audit.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { SpeechModule } from './speech/speech.module';
 import { RecordingsModule } from './modules/recordings/recordings.module';
 import { ConnectionsModule } from './connections/connections.module';
+import { StudentsModule } from './students/students.module';
 import { AlertsModule } from './alerts/alerts.module';
 
 @Module({
@@ -57,6 +59,7 @@ import { AlertsModule } from './alerts/alerts.module';
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 60 }]),
     PrismaModule,
     UsageModule,
+    CardsModule,
     EmailModule,
     HealthModule,
     AuthModule,
@@ -83,6 +86,7 @@ import { AlertsModule } from './alerts/alerts.module';
     SpeechModule,
     RecordingsModule,
     ConnectionsModule,
+    StudentsModule,
     AlertsModule,
   ],
   controllers: [AppController],

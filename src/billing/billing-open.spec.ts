@@ -1,5 +1,7 @@
 import { GUARDS_METADATA } from '@nestjs/common/constants';
 import { ConfigService } from '@nestjs/config';
+import { StudentsController } from '../students/students.controller';
+import { BillingController } from './billing.controller';
 import type { BillingService } from './billing.service';
 import {
   BILLING_PAUSED_MESSAGE,
@@ -43,6 +45,7 @@ describe('pausing paid plans (BILLING_PLANS_ACTIVE)', () => {
           (target as Record<string, unknown>)[method] as object,
         ) as unknown[] | undefined) ?? []
       ).includes(BillingOpenGuard);
+    const billing = BillingController.prototype;
     for (const method of [
       'createCheckoutSession',
       'createPortalSession',
@@ -50,7 +53,7 @@ describe('pausing paid plans (BILLING_PLANS_ACTIVE)', () => {
       'pauseSubscription',
       'resumeSubscription',
     ])
-      expect([method]).toEqual([method, true]);
+      expect([method, guarded(billing, method)]).toEqual([method, true]);
     for (const method of [
       'getBilling',
       'getInvoices',
@@ -58,7 +61,11 @@ describe('pausing paid plans (BILLING_PLANS_ACTIVE)', () => {
       'plans',
       'limits',
     ])
-      expect([method]).toEqual([method, false]);
+      expect([method, guarded(billing, method)]).toEqual([method, false]);
+    const students = StudentsController.prototype;
+    expect(guarded(students, 'verify')).toBe(true);
+    expect(guarded(students, 'confirm')).toBe(true);
+    expect(guarded(students, 'me')).toBe(false);
   });
 
   it('says whether plans can be bought, and lists none while paused', () => {
@@ -66,6 +73,12 @@ describe('pausing paid plans (BILLING_PLANS_ACTIVE)', () => {
       .fn()
       .mockReturnValue([{ plan: 'pro', interval: 'month', price_id: 'p' }]);
     const service = { purchasablePlans } as unknown as BillingService;
+    const paused = new BillingController(service, config('false'));
+    expect(paused.status()).toEqual({ active: false });
+    expect(paused.plans()).toEqual([]);
     expect(purchasablePlans).not.toHaveBeenCalled();
+    const open = new BillingController(service, config('true'));
+    expect(open.status()).toEqual({ active: true });
+    expect(open.plans()).toHaveLength(1);
   });
 });

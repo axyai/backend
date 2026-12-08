@@ -16,6 +16,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Throttle } from '@nestjs/throttler';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { AiChatService } from './ai-chat.service';
 import { AiKeysService } from './ai-keys.service';
 import { AiUsageService } from './ai-usage.service';
 import { PlatformAiService } from './platform-ai.service';
@@ -72,7 +73,7 @@ export function usageRange(
 @Controller('ai')
 export class AiSettingsController {
   constructor(
-    private readonly chat: any,
+    private readonly chat: AiChatService,
     private readonly keys: AiKeysService,
     private readonly usage: AiUsageService,
     private readonly platform: PlatformAiService,

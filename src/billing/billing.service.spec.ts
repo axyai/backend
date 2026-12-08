@@ -1,12 +1,14 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { BillingService } from './billing.service';
+import { BillingController } from './billing.controller';
 import type { StripeService } from './stripe.service';
 import { CreateCheckoutDto } from './dto/billing.dto';
 import {
   fakePrisma,
   ids,
   pipeBody,
+  routesOf,
 } from '../common/access/fake-prisma.testing-spec';
 
 describe('billing', () => {
@@ -50,6 +52,13 @@ describe('billing', () => {
   });
 
   it('has no route that sets a plan, a payment method, or an invoice', () => {
+    const routes = routesOf(BillingController);
+    expect(routes).not.toContain('POST subscription');
+    expect(routes).not.toContain('POST invoices/test');
+    expect(routes).not.toContain('PATCH payment-method');
+    expect(routes).toEqual(
+      expect.arrayContaining(['POST checkout', 'POST portal']),
+    );
   });
 
   it('checks out only with a configured price', async () => {

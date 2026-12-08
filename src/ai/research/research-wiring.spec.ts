@@ -7,7 +7,9 @@ import { AuditModule } from '../../audit/audit.module';
 import { UsageModule } from '../../usage/usage.module';
 import { YjsModule } from '../../yjs/yjs.module';
 import { fakePrisma } from '../../common/access/fake-prisma.testing-spec';
+import { AiChatService } from '../ai-chat.service';
 import { ResearchModule } from './research.module';
+import { ResearchService } from './research.service';
 import { GroundingService } from '../web/grounding.service';
 
 /** Resolves the web and research modules with everything they need, Prisma faked, so a missing dependency fails here rather than when the server starts. Nothing is listened on or connected. */
@@ -41,6 +43,8 @@ describe('the web and research modules', () => {
       .overrideProvider(PrismaService)
       .useValue(fakePrisma().prisma)
       .compile();
+    expect(moduleRef.get(ResearchService)).toBeInstanceOf(ResearchService);
     moduleRef.get(GroundingService).onModuleInit();
+    expect(typeof moduleRef.get(AiChatService).ground).toBe('function');
   });
 });

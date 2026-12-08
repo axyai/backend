@@ -6,10 +6,11 @@ import { WebModule } from '../web/web.module';
 import { PapersModule } from '../../modules/papers/papers.module';
 import { LibraryModule } from '../../modules/library/library.module';
 import { ResearchController } from './research.controller';
+import { ResearchService } from './research.service';
 
 @Module({
   imports: [ WebModule, PapersModule, LibraryModule],
   controllers: [ResearchController],
-  providers: [],
+  providers: [ResearchService],
 })
 export class ResearchModule {}

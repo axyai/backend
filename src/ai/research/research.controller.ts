@@ -38,6 +38,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { assertChatAccess } from '../../common/access/chat-access';
 import { REQUESTABLE_PROVIDERS } from '../dto/ai-layer.dto';
 import { WHERE, type Where } from './research-format';
+import { ResearchService } from './research.service';
 
 export class ResearchStepDto {
   @IsString({ message: 'Write each sub-question as text.' })
@@ -100,7 +101,7 @@ export class StopResearchDto {
 @Controller()
 export class ResearchController {
   constructor(
-    private readonly research: any,
+    private readonly research: ResearchService,
     private readonly prisma: PrismaService,
   ) {}
 
