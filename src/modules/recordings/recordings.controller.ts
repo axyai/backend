@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
+import { TrashService } from '../../trash/trash.service';
 import { RecordingsService } from './recordings.service';
 import { RenameRecordingDto, StartRecordingDto } from './dto/recording.dto';
 
@@ -22,7 +23,7 @@ import { RenameRecordingDto, StartRecordingDto } from './dto/recording.dto';
 export class RecordingsController {
   constructor(
     private readonly recordings: RecordingsService,
-    private readonly trash: any,
+    private readonly trash: TrashService,
   ) {}
 
   /** Starts a recording before its file is uploaded: `{ recording, upload_url, upload_type }`. Refused with 402 `code: "plan_limit"` when the file is larger than the plan uploads or the month's audio recordings or video time are used, 415 for a file that is not audio or video, and 400 or 413 for one too short or too long. */

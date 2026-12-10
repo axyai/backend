@@ -4,6 +4,8 @@ import axios from 'axios';
 import { createHash } from 'crypto';
 import { PlanLimitsService } from '../../common/plan-limits.service';
 import type { StorageService } from '../storage/storage.service';
+import type { StorageCleanupService } from '../../trash/storage-cleanup.service';
+import { TrashService } from '../../trash/trash.service';
 import { MediaClient, MediaError } from './media-client.service';
 import {
   FAILURES,
@@ -623,7 +625,7 @@ function bench(
     storage,
     plans,
     live as never,
-    cleanup as unknown as any,
+    cleanup as unknown as StorageCleanupService,
   );
   const media =
     options.media ?? new MediaClient(config({ NODE_ENV: 'development' }));
@@ -1563,15 +1565,18 @@ describe('several copies of the backend', () => {
       deleted_at: new Date(),
       deleted_by: 'noether',
     });
+    await TrashService.recordingHook?.trashed(row.id as string);
     expect(row.usage_amount).toBe(0);
     expect(b.store.usage[0].used).toBe(0);
     expect(await b.worker.sweep()).toBe(0);
     await run(b, row.id);
     expect(row.status).toBe('queued');
     row.deleted_at = null;
+    TrashService.recordingHook?.restored(row.id as string);
     await b.worker.settled(row.id as string);
     expect(row).toMatchObject({ status: 'ready', usage_amount: 1 });
     expect(b.store.usage[0].used).toBe(1);
+    TrashService.recordingHook = null;
   });
 });
 

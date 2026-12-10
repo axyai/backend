@@ -15,6 +15,7 @@ import { UpdateProjectDto } from './dto/update-project.dto';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { PrismaService } from '../prisma/prisma.service';
 import { assertProjectAccess } from '../common/access/project-access';
+import { TrashService } from '../trash/trash.service';
 
 @Controller('projects')
 export class ProjectsController {
@@ -22,11 +23,12 @@ export class ProjectsController {
     private readonly projectsService: ProjectsService,
     private readonly prisma: PrismaService,
     /** Deleting moves the project, with its chats, to the trash (trash/trash.service.ts). */
-    @Optional() trash?: any,
+    @Optional() trash?: TrashService,
   ) {
+    this.trash = trash ?? new TrashService(prisma);
   }
 
-  private readonly trash: any;
+  private readonly trash: TrashService;
 
   @Post()
   create(@CurrentUser('id') userId: string, @Body() dto: CreateProjectDto) {

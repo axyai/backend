@@ -37,6 +37,7 @@ import { LiveEvents } from '../yjs/live-events.service';
 import { LiveDocsService } from '../yjs/live-docs.service';
 import { liveNotesAllowed } from '../yjs/collaboration';
 import { sharedKindOf } from '../yjs/shared-doc';
+import { TrashService } from '../trash/trash.service';
 
 /** What the asker may do with the chat's panels: everyone who reads the chat reads them, people who write in it edit them, and a panel's creator or the chat's owner may delete it for good. */
 const rightsOf = (userId: string, access: ChatAccess): PanelRights => ({
@@ -62,12 +63,13 @@ export class PanelsController {
     /** The notes edited together (yjs/live-docs.service.ts). */
     @Optional() private readonly liveDocs?: LiveDocsService,
     /** Deleting moves the panel to the trash (trash/trash.service.ts). */
-    @Optional() trash?: any,
+    @Optional() trash?: TrashService,
   ) {
     this.plans = new PlanLimitsService(prisma);
+    this.trash = trash ?? new TrashService(prisma, undefined, live, liveDocs);
   }
 
-  private readonly trash: any;
+  private readonly trash: TrashService;
 
   /** Whether this panel is a note or code panel edited together live (yjs/shared-doc.ts): then its shared document is its content, and saves come from the server (panels/version-rule.ts). */
   private async isLiveNote(row: { type: string; chat_id: string }) {

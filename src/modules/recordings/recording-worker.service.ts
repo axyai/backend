@@ -19,6 +19,7 @@ import { PlanLimitsService } from '../../common/plan-limits.service';
 import type { MonthlyMeasure } from '../../common/plan-limits';
 import { LiveEvents } from '../../yjs/live-events.service';
 import { NotificationTriggers } from '../../notifications/notification-triggers.service';
+import { TrashService } from '../../trash/trash.service';
 import { MediaClient, MediaError } from './media-client.service';
 import { RecordingsService, isPlanRefusal } from './recordings.service';
 import {
@@ -96,6 +97,16 @@ export class RecordingWorker implements OnModuleInit, OnApplicationShutdown {
   }
 
   onModuleInit() {
+    // A recording moved to the trash before any of it was transcribed gives its count back; one restored goes on.
+    TrashService.recordingHook = {
+      trashed: async (id) => {
+        const passages = await this.prisma.recordingPassage.count({
+          where: { recording_id: id },
+        });
+        if (passages === 0) await this.recordings.giveBack(id);
+      },
+      restored: (id) => this.schedule(id),
+    };
     if (process.env.NODE_ENV === 'test') return;
     setTimeout(() => void this.sweep(), FIRST_SWEEP_MS).unref();
     this.timer = setInterval(() => void this.sweep(), SWEEP_MS);

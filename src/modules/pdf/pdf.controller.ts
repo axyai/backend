@@ -36,6 +36,7 @@ import {
 import { PlanLimitsService } from '../../common/plan-limits.service';
 import { UserRateLimit } from '../../ai/ai-limits';
 import { LiveEvents } from '../../yjs/live-events.service';
+import { TrashService } from '../../trash/trash.service';
 
 export const EXTRACTIONS_PER_HOUR = 6;
 
@@ -49,12 +50,13 @@ export class PDFController {
     /** Tells everyone in the chat about a paper added or removed. */
     @Optional() private readonly live?: LiveEvents,
     /** Removing a paper moves it to the trash (trash/trash.service.ts). */
-    @Optional() trash?: any,
+    @Optional() trash?: TrashService,
   ) {
     this.plans = plans ?? new PlanLimitsService(prisma);
+    this.trash = trash ?? new TrashService(prisma, undefined, live);
   }
 
-  private readonly trash: any;
+  private readonly trash: TrashService;
 
   private readonly plans: PlanLimitsService;
 

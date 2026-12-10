@@ -11,6 +11,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { Prisma } from '../../generated/prisma/client';
 import { TwoFactorService } from '../auth/two-factor.service';
 import { LiveEvents } from '../yjs/live-events.service';
+import { StorageCleanupService } from '../trash/storage-cleanup.service';
 import { UpdateUserPreferencesDto } from './dto/update-user.dto';
 import { NotificationTriggers } from '../notifications/notification-triggers.service';
 import { NotificationStream } from '../notifications/notification-stream.service';
@@ -59,7 +60,7 @@ export class UsersService {
     /** Ends the live connections of a session that is ended (yjs/live-events.service.ts). */
     @Optional() private readonly live?: LiveEvents,
     /** Removes from the bucket what the account stored, once its rows are gone (trash/storage-cleanup.service.ts). */
-    @Optional() private readonly cleanup?: any,
+    @Optional() private readonly cleanup?: StorageCleanupService,
     /** Security notices (two-factor changes, sessions ended), always on (notifications/). */
     @Optional() private readonly notify?: NotificationTriggers,
     /** Ends the notification streams of a session that is ended. */

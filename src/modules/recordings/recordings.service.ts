@@ -29,6 +29,7 @@ import { LIVE_RECORDING } from '../../common/access/trash';
 import { PlanLimitsService } from '../../common/plan-limits.service';
 import type { MonthlyMeasure } from '../../common/plan-limits';
 import { LiveEvents } from '../../yjs/live-events.service';
+import { StorageCleanupService } from '../../trash/storage-cleanup.service';
 import type { Prisma } from '../../../generated/prisma/client';
 import {
   DURATION_SLACK_MS,
@@ -114,7 +115,7 @@ export class RecordingsService {
     private readonly storage: StorageService,
     @Optional() plans?: PlanLimitsService,
     @Optional() private readonly live?: LiveEvents,
-    @Optional() private readonly cleanup?: any,
+    @Optional() private readonly cleanup?: StorageCleanupService,
   ) {
     this.plans = plans ?? new PlanLimitsService(prisma);
   }

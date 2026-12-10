@@ -28,7 +28,12 @@ import { EmailModule } from './common/email/email.module';
 import { HttpThrottlerGuard } from './common/guards/http-throttler.guard';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { HealthModule } from './health/health.module';
+import { CompileModule } from './compile/compile.module';
+import { ContactModule } from './contact/contact.module';
+import { MetricsModule } from './metrics/metrics.module';
+import { MetricsMiddleware } from './metrics/metrics.middleware';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
+import { securityHeaders } from './common/security-headers.middleware';
 import { WebModule } from './ai/web/web.module';
 import { ResearchModule } from './ai/research/research.module';
 import { StorageModule } from './modules/storage/storage.module';
@@ -42,6 +47,7 @@ import { BillingModule } from './billing/billing.module';
 import { UsageModule } from './usage/usage.module';
 import { CardsModule } from './cards/cards.module';
 import { AuditModule } from './audit/audit.module';
+import { TrashModule } from './trash/trash.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { SpeechModule } from './speech/speech.module';
 import { RecordingsModule } from './modules/recordings/recordings.module';
@@ -62,6 +68,9 @@ import { AlertsModule } from './alerts/alerts.module';
     CardsModule,
     EmailModule,
     HealthModule,
+    CompileModule,
+    ContactModule,
+    MetricsModule,
     AuthModule,
     UsersModule,
     ProjectsModule,
@@ -82,6 +91,7 @@ import { AlertsModule } from './alerts/alerts.module';
     LibraryModule,
     YjsModule,
     AuditModule,
+    TrashModule,
     NotificationsModule,
     SpeechModule,
     RecordingsModule,
@@ -107,5 +117,7 @@ import { AlertsModule } from './alerts/alerts.module';
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
+    // Registered here, not in main.ts, so a test that boots the app gets the same headers and timing as production.
+    consumer.apply(securityHeaders, MetricsMiddleware).forRoutes('{*splat}');
   }
 }

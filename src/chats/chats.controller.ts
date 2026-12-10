@@ -20,6 +20,7 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { PrismaService } from '../prisma/prisma.service';
 import { assertChatAccess } from '../common/access/chat-access';
 import { LiveEvents } from '../yjs/live-events.service';
+import { TrashService } from '../trash/trash.service';
 
 @Controller('chats')
 export class ChatsController {
@@ -29,11 +30,12 @@ export class ChatsController {
     private readonly prisma: PrismaService,
     @Optional() private readonly live?: LiveEvents,
     /** Deleting moves the chat to the trash (trash/trash.service.ts). */
-    @Optional() trash?: any,
+    @Optional() trash?: TrashService,
   ) {
+    this.trash = trash ?? new TrashService(prisma, undefined, live);
   }
 
-  private readonly trash: any;
+  private readonly trash: TrashService;
 
   @Post()
   create(@CurrentUser('id') userId: string, @Body() dto: CreateChatDto) {
