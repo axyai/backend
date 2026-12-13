@@ -34,6 +34,8 @@ import { MetricsModule } from './metrics/metrics.module';
 import { MetricsMiddleware } from './metrics/metrics.middleware';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { securityHeaders } from './common/security-headers.middleware';
+
+import { AIModule } from './ai/ai.module';
 import { WebModule } from './ai/web/web.module';
 import { ResearchModule } from './ai/research/research.module';
 import { StorageModule } from './modules/storage/storage.module';
@@ -47,6 +49,8 @@ import { BillingModule } from './billing/billing.module';
 import { UsageModule } from './usage/usage.module';
 import { CardsModule } from './cards/cards.module';
 import { AuditModule } from './audit/audit.module';
+import { AdminAccessModule } from './admin/admin-access.module';
+import { AdminModule } from './admin/admin.module';
 import { TrashModule } from './trash/trash.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { SpeechModule } from './speech/speech.module';
@@ -80,6 +84,7 @@ import { AlertsModule } from './alerts/alerts.module';
     ProjectMembersModule,
     ChatParticipantsModule,
     PanelsModule,
+    AIModule,
     WebModule,
     ResearchModule,
     BillingModule,
@@ -91,6 +96,8 @@ import { AlertsModule } from './alerts/alerts.module';
     LibraryModule,
     YjsModule,
     AuditModule,
+    AdminAccessModule,
+    AdminModule,
     TrashModule,
     NotificationsModule,
     SpeechModule,

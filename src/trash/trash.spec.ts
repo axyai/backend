@@ -37,6 +37,7 @@ import {
 } from './storage-cleanup.service';
 import { StarsService } from './stars.service';
 import { UsersService } from '../users/users.service';
+import { AdminService } from '../admin/admin.service';
 import type { TwoFactorService } from '../auth/two-factor.service';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { StorageService } from '../modules/storage/storage.service';
@@ -1045,6 +1046,14 @@ describe('admin counts leave the trash out', () => {
         _count: { _all: 0 },
         _sum: { size: 0, file_size: 0 },
       });
+    const admin = new AdminService(
+      db,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+    );
+    const overview = await admin.overview();
     const wheres = (
       mocks.chat.count.mock.calls as [{ where?: unknown }?][]
     ).map((call) => call[0]?.where);
@@ -1060,5 +1069,7 @@ describe('admin counts leave the trash out', () => {
         (call) => call[0]?.where,
       ),
     ).toContainEqual({ deleted_at: null, chat: LIVE_CHAT });
+    expect(overview.content).toHaveProperty('in_trash');
+    expect(overview.storage).toHaveProperty('cleanup');
   });
 });

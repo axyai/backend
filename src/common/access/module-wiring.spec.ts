@@ -12,6 +12,7 @@ import { PanelsModule } from '../../panels/panels.module';
 import { FilesModule } from '../../files/files.module';
 import { UsersModule } from '../../users/users.module';
 import { BillingModule } from '../../billing/billing.module';
+import { AIModule } from '../../ai/ai.module';
 import { StorageModule } from '../../modules/storage/storage.module';
 import { PDFModule } from '../../modules/pdf/pdf.module';
 import { ArxivModule } from '../../modules/arxiv/arxiv.module';
@@ -22,6 +23,8 @@ import { YjsModule } from '../../yjs/yjs.module';
 import { YjsGateway } from '../../yjs/yjs.gateway';
 import { AuditModule } from '../../audit/audit.module';
 import { UsageModule } from '../../usage/usage.module';
+import { AdminAccessModule } from '../../admin/admin-access.module';
+import { AdminModule } from '../../admin/admin.module';
 import { fakePrisma } from './fake-prisma.testing-spec';
 
 /** Resolves every provider of the modules these access fixes touched, with Prisma replaced by a fake and made-up settings, so a missing or renamed dependency fails here rather than at start-up. Nothing is initialised, listened on, or connected. */
@@ -53,6 +56,8 @@ describe('module wiring', () => {
         // Global in the app: the audit writer, and the operators' guard the Platform AI switch uses.
         AuditModule,
         UsageModule,
+        AdminAccessModule,
+        AdminModule,
         ChatsModule,
         MessagesModule,
         ProjectsModule,
@@ -62,6 +67,7 @@ describe('module wiring', () => {
         FilesModule,
         UsersModule,
         BillingModule,
+        AIModule,
         StorageModule,
         PDFModule,
         ArxivModule,
